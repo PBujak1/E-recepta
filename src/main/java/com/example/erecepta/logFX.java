@@ -26,8 +26,10 @@ public class logFX {
     private final Button wyjdz = new Button("Zamknij aplikację");
     private final Button zalogujPacjent = new Button("Pacjent");
     private final Button zalogujLekarz = new Button("Lekarz");
+    private final Button zalogujFarmaceuta = new Button("Farmaceuta");
     private final Button stworzKontoPacjenta = new Button("Rejestracja Pacjenta");
     private final Button stwórzKontoLekarza = new Button("Rejestracja Lekarza");
+    private final Button stworzKontoFarmaceuty = new Button("Rejestracja Farmaceuty");
 
     public TextField textField1 = new TextField();
     public PasswordField passwordField1 = new PasswordField();
@@ -67,21 +69,35 @@ public class logFX {
 
         zalogujPacjent.setMaxWidth(Double.MAX_VALUE);
         zalogujLekarz.setMaxWidth(Double.MAX_VALUE);
+        zalogujFarmaceuta.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(zalogujPacjent, Priority.ALWAYS);
         HBox.setHgrow(zalogujLekarz, Priority.ALWAYS);
+        HBox.setHgrow(zalogujFarmaceuta, Priority.ALWAYS);
 
-        roleSwitcher.getChildren().addAll(zalogujPacjent, zalogujLekarz);
+        roleSwitcher.getChildren().addAll(zalogujPacjent, zalogujLekarz, zalogujFarmaceuta);
         updateRoleButtons();
 
         zalogujPacjent.setOnAction(e -> {
             chosenMode = 1;
             mode.setText("Logowanie jako Pacjent");
+            text2.setText("PESEL:");
+            passwordField1.setPromptText("Wprowadź PESEL...");
             updateRoleButtons();
         });
 
         zalogujLekarz.setOnAction(e -> {
             chosenMode = 2;
             mode.setText("Logowanie jako Lekarz");
+            text2.setText("PESEL:");
+            passwordField1.setPromptText("Wprowadź PESEL...");
+            updateRoleButtons();
+        });
+
+        zalogujFarmaceuta.setOnAction(e -> {
+            chosenMode = 3;
+            mode.setText("Logowanie jako Farmaceuta");
+            text2.setText("Nr PWZ:");
+            passwordField1.setPromptText("Wprowadź numer PWZ...");
             updateRoleButtons();
         });
 
@@ -119,15 +135,18 @@ public class logFX {
         Label noAccountLabel = new Label("Nie masz jeszcze konta?");
         noAccountLabel.getStyleClass().add("logFX-small-label");
 
-        HBox registerBox = new HBox(12);
+        HBox registerBox = new HBox(10);
         registerBox.setAlignment(Pos.CENTER);
         stworzKontoPacjenta.getStyleClass().add("logFX-secondary-link-btn");
         stwórzKontoLekarza.getStyleClass().add("logFX-secondary-link-btn");
+        stworzKontoFarmaceuty.getStyleClass().add("logFX-secondary-link-btn");
         stworzKontoPacjenta.setMaxWidth(Double.MAX_VALUE);
         stwórzKontoLekarza.setMaxWidth(Double.MAX_VALUE);
+        stworzKontoFarmaceuty.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(stworzKontoPacjenta, Priority.ALWAYS);
         HBox.setHgrow(stwórzKontoLekarza, Priority.ALWAYS);
-        registerBox.getChildren().addAll(stworzKontoPacjenta, stwórzKontoLekarza);
+        HBox.setHgrow(stworzKontoFarmaceuty, Priority.ALWAYS);
+        registerBox.getChildren().addAll(stworzKontoPacjenta, stwórzKontoLekarza, stworzKontoFarmaceuty);
 
         VBox registrationSection = new VBox(8);
         registrationSection.setAlignment(Pos.CENTER);
@@ -162,14 +181,11 @@ public class logFX {
     private void updateRoleButtons() {
         zalogujPacjent.getStyleClass().removeAll("logFX-role-btn-active", "logFX-role-btn-inactive");
         zalogujLekarz.getStyleClass().removeAll("logFX-role-btn-active", "logFX-role-btn-inactive");
+        zalogujFarmaceuta.getStyleClass().removeAll("logFX-role-btn-active", "logFX-role-btn-inactive");
 
-        if (chosenMode == 1) {
-            zalogujPacjent.getStyleClass().add("logFX-role-btn-active");
-            zalogujLekarz.getStyleClass().add("logFX-role-btn-inactive");
-        } else {
-            zalogujPacjent.getStyleClass().add("logFX-role-btn-inactive");
-            zalogujLekarz.getStyleClass().add("logFX-role-btn-active");
-        }
+        zalogujPacjent.getStyleClass().add(chosenMode == 1 ? "logFX-role-btn-active" : "logFX-role-btn-inactive");
+        zalogujLekarz.getStyleClass().add(chosenMode == 2 ? "logFX-role-btn-active" : "logFX-role-btn-inactive");
+        zalogujFarmaceuta.getStyleClass().add(chosenMode == 3 ? "logFX-role-btn-active" : "logFX-role-btn-inactive");
     }
 
     public String getLogin() {
@@ -214,5 +230,9 @@ public class logFX {
 
     public Button getStwórzKontoLekarza() {
         return stwórzKontoLekarza;
+    }
+
+    public Button getStworzKontoFarmaceuty() {
+        return stworzKontoFarmaceuty;
     }
 }

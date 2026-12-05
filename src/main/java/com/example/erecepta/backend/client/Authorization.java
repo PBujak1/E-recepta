@@ -24,10 +24,19 @@ public class Authorization {
          */
         LoginRequest requestBody = new LoginRequest();
         requestBody.setNazwisko(nazwisko);
-        requestBody.setPESEL(pesel);
+        if (mode == 3) {
+            requestBody.setNrPzw(pesel);
+        } else {
+            requestBody.setPESEL(pesel);
+        }
 
         String json = mapper.writeValueAsString(requestBody);
-        String endpoint = (mode == 1) ? "/api/login/pacjent" : "/api/login/lekarz";
+        String endpoint = switch (mode) {
+            case 1 -> "/api/login/pacjent";
+            case 2 -> "/api/login/lekarz";
+            case 3 -> "/api/login/farmaceuta";
+            default -> throw new IllegalArgumentException("Nieznany tryb logowania: " + mode);
+        };
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://localhost:8080" + endpoint))
@@ -41,10 +50,13 @@ public class Authorization {
         System.out.println("BODY: " + response.body());
 
         /*
-            Powiadomienie w przypadku podania błędnego hasła
+            Powiadomienie w przypadku podania błędnych danych logowania
          */
-        if (response.statusCode() == 500) {
-            Alert alert = new Alert(Alert.AlertType.ERROR, "Błędny Login lub Hasło!");
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            String msg = (mode == 3)
+                    ? "Błędne nazwisko lub numer PWZ!"
+                    : "Błędny Login lub Hasło!";
+            Alert alert = new Alert(Alert.AlertType.ERROR, msg);
 
             Window activeWindow = Window.getWindows().stream()
                     .filter(Window::isShowing)

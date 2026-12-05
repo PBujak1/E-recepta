@@ -98,6 +98,47 @@ public class ApiClient {
         return response.body();
     }
 
+    public String delete(String endpoint) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(BASE_URL + endpoint))
+                .header("Content-Type", "application/json")
+                .DELETE()
+                .build();
+
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        System.out.println("DELETE: " + BASE_URL + endpoint);
+        System.out.println("STATUS: " + response.statusCode());
+        System.out.println("BODY: " + response.body());
+
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            throw new RuntimeException(
+                    "Błąd HTTP " + response.statusCode() + ": " + response.body()
+            );
+        }
+
+        return response.body();
+    }
+
+    public byte[] getBytes(String endpoint) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(BASE_URL + endpoint))
+                .GET()
+                .build();
+
+        HttpResponse<byte[]> response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
+
+        System.out.println("GET BYTES: " + BASE_URL + endpoint + " -> STATUS: " + response.statusCode());
+
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            throw new RuntimeException(
+                    "Błąd HTTP " + response.statusCode() + ": " + new String(response.body())
+            );
+        }
+
+        return response.body();
+    }
+
     public HttpClient getClient() {
         return client;
     }

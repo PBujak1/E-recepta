@@ -1,8 +1,10 @@
 package com.example.erecepta.backend.client;
 
 import com.example.erecepta.backend.dto.request.LekarzDaneRequest;
+import com.example.erecepta.backend.dto.request.PacjentAktualizacjaRequest;
 import com.example.erecepta.backend.dto.request.ReceptaRequest;
 import com.example.erecepta.backend.dto.request.ReceptaZbiorczaRequest;
+import com.example.erecepta.backend.dto.request.RejestracjaPacjentRequest;
 import com.example.erecepta.backend.dto.response.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -166,15 +168,78 @@ public class LekarzService {
         apiClient.patch("/lekarz/" + pesel + "/aktualizuj", json);
     }
 
-    public void dodajRecepte(String pesel, ReceptaRequest request) throws Exception {
+    public ReceptaFarmaceutaResponse dodajRecepte(String pesel, ReceptaRequest request) throws Exception {
         String json = mapper.writeValueAsString(request);
         System.out.println("WYSYŁANY JSON: " + json);
-        apiClient.put("/lekarz/" + pesel + "/dodajRecepte", json);
+        String response = apiClient.put("/lekarz/" + pesel + "/dodajRecepte", json);
+        return mapper.readValue(response, ReceptaFarmaceutaResponse.class);
     }
 
-    public void dodajRecepte(String pesel, ReceptaZbiorczaRequest request) throws Exception {
+    public ReceptaFarmaceutaResponse dodajRecepte(String pesel, ReceptaZbiorczaRequest request) throws Exception {
         String json = mapper.writeValueAsString(request);
         System.out.println("WYSYŁANY JSON: " + json);
-        apiClient.put("/lekarz/" + pesel + "/dodajRecepte", json);
+        String response = apiClient.put("/lekarz/" + pesel + "/dodajRecepte", json);
+        return mapper.readValue(response, ReceptaFarmaceutaResponse.class);
+    }
+
+    public List<String> szukajLekow(String fraza) throws Exception {
+        String encoded = URLEncoder.encode(fraza != null ? fraza.trim() : "", StandardCharsets.UTF_8);
+        String response = apiClient.get("/lekarz/leki?fraza=" + encoded + "&limit=15");
+        if (response == null || response.isBlank()) {
+            return new ArrayList<>();
+        }
+        String[] arr = mapper.readValue(response, String[].class);
+        return new ArrayList<>(Arrays.asList(arr));
+    }
+
+    public ReceptaFarmaceutaResponse getSzczegolyRecepty(Integer idRecepty) throws Exception {
+        String response = apiClient.get("/lekarz/recepty/" + idRecepty);
+        return mapper.readValue(response, ReceptaFarmaceutaResponse.class);
+    }
+
+    public byte[] pobierzPdfRecepty(Integer idRecepty) throws Exception {
+        return apiClient.getBytes("/lekarz/recepty/" + idRecepty + "/pdf");
+    }
+
+    public List<ReceptaFarmaceutaResponse> getPelneReceptyLekarza(String idLekarza) throws Exception {
+        String response = apiClient.get("/lekarz/" + idLekarza + "/recepty/szczegoly");
+        if (response == null || response.isBlank()) {
+            return new ArrayList<>();
+        }
+        ReceptaFarmaceutaResponse[] array = mapper.readValue(response, ReceptaFarmaceutaResponse[].class);
+        return new ArrayList<>(Arrays.asList(array));
+    }
+
+    public ReceptaFarmaceutaResponse anulujRecepte(Integer idRecepty, Integer idLekarza) throws Exception {
+        String endpoint = "/lekarz/recepty/" + idRecepty + "/anuluj"
+                + (idLekarza != null ? "?idLekarza=" + idLekarza : "");
+        String response = apiClient.patch(endpoint, "");
+        return mapper.readValue(response, ReceptaFarmaceutaResponse.class);
+    }
+
+    public PacjentFullResponse dodajPacjenta(RejestracjaPacjentRequest request) throws Exception {
+        String json = mapper.writeValueAsString(request);
+        String response = apiClient.post("/lekarz/pacjent", json);
+        return mapper.readValue(response, PacjentFullResponse.class);
+    }
+
+    public PacjentFullResponse aktualizujDanePacjenta(String pesel, PacjentAktualizacjaRequest request) throws Exception {
+        String json = mapper.writeValueAsString(request);
+        String response = apiClient.patch("/lekarz/" + pesel + "/danePacjenta", json);
+        return mapper.readValue(response, PacjentFullResponse.class);
+    }
+
+    public List<String> dodajAlergiePacjenta(String pesel, String nazwa) throws Exception {
+        String json = mapper.writeValueAsString(java.util.Map.of("nazwa", nazwa));
+        String response = apiClient.post("/lekarz/" + pesel + "/alergie", json);
+        String[] arr = mapper.readValue(response, String[].class);
+        return new ArrayList<>(Arrays.asList(arr));
+    }
+
+    public List<String> usunAlergiePacjenta(String pesel, String nazwa) throws Exception {
+        String encoded = URLEncoder.encode(nazwa, StandardCharsets.UTF_8);
+        String response = apiClient.delete("/lekarz/" + pesel + "/alergie?nazwa=" + encoded);
+        String[] arr = mapper.readValue(response, String[].class);
+        return new ArrayList<>(Arrays.asList(arr));
     }
 }

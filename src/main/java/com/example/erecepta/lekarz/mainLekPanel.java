@@ -1,7 +1,5 @@
 package com.example.erecepta.lekarz;
 
-import com.example.erecepta.backend.client.ServerConnection;
-import com.example.erecepta.pacjent.nowaWizyta;
 import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon;
 import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView;
 import javafx.geometry.HPos;
@@ -12,9 +10,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 
-import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -49,10 +45,14 @@ public class mainLekPanel {
     private Label adresPacjenta = new Label("");
     private Label typReceptyLabel = new Label("Leki do recepty");
     private Button wczytajBtn = new Button("Wczytaj");
+    private Button nowyPacjentBtn = new Button("+ Nowy pacjent");
+    private Button edytujPacjentaBtn = new Button("Edytuj dane pacjenta");
     private Button wypiszBtn = new Button("Wypisz Receptę");
     private Button dodajLekBtn = new Button("Dodaj Lek");
     private final TextField searchField = new TextField();
     private final TextField lekField = new TextField();
+    private final TextField nowaAlergiaField = new TextField();
+    private final Button dodajAlergieBtn = new Button("+");
 
     private final VBox allergyList = new VBox(12);
     ScrollPane contentPane = new ScrollPane();
@@ -149,9 +149,11 @@ public class mainLekPanel {
 
         HBox topBox = new HBox(10);
         topBox.setAlignment(Pos.CENTER);
+        nowyPacjentBtn.getStyleClass().add("farm-success-btn");
         topBox.getChildren().addAll(
                 searchBox1,
-                wczytajBtn
+                wczytajBtn,
+                nowyPacjentBtn
         );
 
         /* Dane pacjenta */
@@ -165,10 +167,10 @@ public class mainLekPanel {
         col1.setPercentWidth(30);
         ColumnConstraints col2 = new ColumnConstraints();
         col2.setHalignment(HPos.LEFT);
-        col2.setPercentWidth(5);
+        col2.setPercentWidth(20);
         ColumnConstraints col3 = new ColumnConstraints();
         col3.setHalignment(HPos.RIGHT);
-        col3.setPercentWidth(30);
+        col3.setPercentWidth(20);
         ColumnConstraints col4 = new ColumnConstraints();
         col4.setHalignment(HPos.LEFT);
         col4.setHgrow(Priority.ALWAYS);
@@ -184,8 +186,13 @@ public class mainLekPanel {
         danePacjenta.add(adresLabel, 2, 2);
         danePacjenta.add(adresPacjenta, 3, 2);
 
+        edytujPacjentaBtn.getStyleClass().add("farm-secondary-btn");
+        edytujPacjentaBtn.setDisable(true);
+        HBox cardHeader = new HBox(12, karta, edytujPacjentaBtn);
+        cardHeader.setAlignment(Pos.CENTER);
+
         titleMiddle.getChildren().addAll(
-                karta,
+                cardHeader,
                 imieINazwiskoPacjenta,
                 danePacjenta
         );
@@ -198,17 +205,9 @@ public class mainLekPanel {
 
         //Środkowy panel wyszukiwanie leku
         HBox searchBox2 = new HBox(8);
-        lekField.setPromptText("Wyszukaj lek...");
+        lekField.setPromptText("Wyszukaj lek z bazy...");
         searchBox2.getChildren().addAll(searchIcon2, lekField);
-
-        try {
-            ServerConnection connection = new ServerConnection(imie, pesel);
-            String tablicaLekow = connection.getPacjent("getLeki", pesel);
-            List<String> leki = new ArrayList<>(Arrays.asList(tablicaLekow.split("\n")));
-            //nowaWizyta.suggestions(leki, lekField);
-        } catch (IOException ex) {
-            throw new RuntimeException(ex);
-        }
+        com.example.erecepta.lekarz.nowaRecepta.podlaczPodpowiedziLekow(lekField, new com.example.erecepta.backend.client.LekarzService());
 
         searchBox2.setAlignment(Pos.CENTER_LEFT);
 
@@ -293,7 +292,16 @@ public class mainLekPanel {
         contentPane.setContent(emptyPane);
 
         // Sekcja alergii (40% wysokości panelu)
-        VBox allergySection = new VBox(20, titleBoxP, contentPane2);
+        nowaAlergiaField.setPromptText("Dodaj alergię...");
+        nowaAlergiaField.getStyleClass().add("farm-text-field");
+        HBox.setHgrow(nowaAlergiaField, Priority.ALWAYS);
+        dodajAlergieBtn.getStyleClass().add("farm-primary-btn");
+        dodajAlergieBtn.setDisable(true);
+        nowaAlergiaField.setDisable(true);
+        HBox addAllergyBox = new HBox(8, nowaAlergiaField, dodajAlergieBtn);
+        addAllergyBox.setAlignment(Pos.CENTER);
+
+        VBox allergySection = new VBox(12, titleBoxP, addAllergyBox, contentPane2);
         VBox.setVgrow(contentPane2, Priority.ALWAYS);
         allergySection.setMinHeight(0);
         contentPane2.setMinHeight(0);
@@ -421,4 +429,8 @@ public class mainLekPanel {
     public ScrollPane getContentPane() { return contentPane; }
     public List<String> getMedList() { return MedList; }
     public VBox getNowyLek() { return nowyLek; }
+    public Button getNowyPacjentBtn() { return nowyPacjentBtn; }
+    public Button getEdytujPacjentaBtn() { return edytujPacjentaBtn; }
+    public TextField getNowaAlergiaField() { return nowaAlergiaField; }
+    public Button getDodajAlergieBtn() { return dodajAlergieBtn; }
 }

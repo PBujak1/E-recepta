@@ -11,11 +11,13 @@ module com.example.erecepta {
     opens com.example.erecepta to javafx.fxml, javafx.graphics;
     opens com.example.erecepta.pacjent to javafx.fxml, javafx.graphics;
     opens com.example.erecepta.lekarz to javafx.fxml, javafx.graphics;
+    opens com.example.erecepta.farmaceuta to javafx.fxml, javafx.graphics;
 
     // Eksportujemy pakiety, żeby były widoczne w projekcie
     exports com.example.erecepta;
     exports com.example.erecepta.pacjent;
     exports com.example.erecepta.lekarz;
+    exports com.example.erecepta.farmaceuta;
     exports com.example.erecepta.backend;
     opens com.example.erecepta.backend to javafx.fxml, javafx.graphics;
     exports com.example.erecepta.backend.client;

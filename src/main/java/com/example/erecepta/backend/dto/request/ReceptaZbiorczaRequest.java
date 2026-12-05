@@ -9,6 +9,7 @@ import java.util.List;
 public class ReceptaZbiorczaRequest {
 
     private String peselLekarza;
+    private Integer dniWaznosci;
     private List<LekItemRequest> leki = new ArrayList<>();
 
     public ReceptaZbiorczaRequest() {
@@ -17,6 +18,20 @@ public class ReceptaZbiorczaRequest {
     public ReceptaZbiorczaRequest(String peselLekarza, List<LekItemRequest> leki) {
         this.peselLekarza = peselLekarza;
         this.leki = leki;
+    }
+
+    public ReceptaZbiorczaRequest(String peselLekarza, Integer dniWaznosci, List<LekItemRequest> leki) {
+        this.peselLekarza = peselLekarza;
+        this.dniWaznosci = dniWaznosci;
+        this.leki = leki;
+    }
+
+    public Integer getDniWaznosci() {
+        return dniWaznosci;
+    }
+
+    public void setDniWaznosci(Integer dniWaznosci) {
+        this.dniWaznosci = dniWaznosci;
     }
 
     public String getPeselLekarza() {

@@ -1,0 +1,369 @@
+/* ==========================================================================
+   PANEL FARMACEUTY - REALIZACJA E-RECEPT (E-RECEPTA)
+   ========================================================================== */
+
+.farm-root {
+    -fx-background-color: #F8FAFC;
+    -fx-font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
+}
+
+/* ==========================================================================
+   LEWY PANEL (MENU I PROFIL FARMACEUTY)
+   ========================================================================== */
+.farm-left-panel {
+    -fx-background-color: #1E293B;
+    -fx-padding: 24 18 24 18;
+    -fx-pref-width: 290;
+    -fx-min-width: 270;
+    -fx-background-radius: 30;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 10, 0, 2, 0);
+}
+
+.farm-profile-name {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F8FAFC;
+}
+
+.farm-profile-meta {
+    -fx-font-size: 13px;
+    -fx-text-fill: #CBD5E1;
+}
+
+.farm-pharmacy-card {
+    -fx-background-color: #334155;
+    -fx-background-radius: 12;
+    -fx-padding: 12 14 12 14;
+    -fx-border-color: rgba(255, 255, 255, 0.08);
+    -fx-border-radius: 12;
+}
+
+.farm-pharmacy-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #34D399;
+}
+
+.farm-pharmacy-info {
+    -fx-font-size: 13px;
+    -fx-text-fill: #E2E8F0;
+}
+
+.farm-nav-btn {
+    -fx-background-color: #334155;
+    -fx-text-fill: #F1F5F9;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-color: rgba(255, 255, 255, 0.06);
+    -fx-padding: 13 16 13 16;
+    -fx-cursor: hand;
+}
+
+.farm-nav-btn:hover {
+    -fx-background-color: #2563EB;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: #60A5FA;
+}
+
+.farm-logout-btn {
+    -fx-background-color: #DC2626;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 12 16 12 16;
+    -fx-cursor: hand;
+}
+
+.farm-logout-btn:hover {
+    -fx-background-color: #EF4444;
+}
+
+.farm-left-panel .separator *.line,
+.farm-right-panel .separator *.line {
+    -fx-border-color: rgba(255, 255, 255, 0.12);
+    -fx-border-width: 1px;
+}
+
+/* ==========================================================================
+   PANEL ŚRODKOWY (WYSZUKIWANIE I REALIZACJA RECEPT)
+   ========================================================================== */
+.farm-center-panel {
+    -fx-background-color: #F8FAFC;
+    -fx-padding: 24 28 24 28;
+}
+
+.farm-center-title {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F172A;
+}
+
+.farm-section-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1E293B;
+}
+
+.farm-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1;
+    -fx-padding: 18 20 18 20;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.06), 12, 0, 0, 3);
+}
+
+.farm-input-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #475569;
+}
+
+.farm-text-field {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 9 12 9 12;
+    -fx-font-size: 14px;
+    -fx-text-fill: #0F172A;
+    -fx-prompt-text-fill: #94A3B8;
+}
+
+.farm-text-field:focused {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #2563EB;
+}
+
+.farm-primary-btn {
+    -fx-background-color: #2563EB;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 10 20 10 20;
+    -fx-cursor: hand;
+}
+
+.farm-primary-btn:hover {
+    -fx-background-color: #1D4ED8;
+}
+
+.farm-secondary-btn {
+    -fx-background-color: #E2E8F0;
+    -fx-text-fill: #334155;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-background-radius: 8;
+    -fx-padding: 10 16 10 16;
+    -fx-cursor: hand;
+}
+
+.farm-secondary-btn:hover {
+    -fx-background-color: #CBD5E1;
+}
+
+.farm-success-btn {
+    -fx-background-color: #059669;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 12 22 12 22;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(5, 150, 105, 0.25), 8, 0, 0, 2);
+}
+
+.farm-success-btn:hover {
+    -fx-background-color: #10B981;
+}
+
+.farm-success-btn:disabled,
+.farm-partial-btn:disabled {
+    -fx-opacity: 0.45;
+    -fx-cursor: default;
+}
+
+.farm-partial-btn {
+    -fx-background-color: #D97706;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 12 20 12 20;
+    -fx-cursor: hand;
+}
+
+.farm-partial-btn:hover {
+    -fx-background-color: #F59E0B;
+}
+
+/* Lista znalezionych recept */
+.farm-scroll {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.farm-scroll .viewport {
+    -fx-background-color: transparent;
+}
+
+.farm-rx-item {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 12 16 12 16;
+    -fx-cursor: hand;
+}
+
+.farm-rx-item:hover {
+    -fx-background-color: #EFF6FF;
+    -fx-border-color: #93C5FD;
+}
+
+.farm-rx-item-selected {
+    -fx-background-color: #EFF6FF;
+    -fx-border-color: #2563EB;
+    -fx-border-width: 2;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 12 16 12 16;
+    -fx-cursor: hand;
+}
+
+.farm-rx-code {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F172A;
+}
+
+.farm-rx-meta {
+    -fx-font-size: 13px;
+    -fx-text-fill: #475569;
+}
+
+/* Badges statusu recepty */
+.farm-badge {
+    -fx-padding: 4 12 4 12;
+    -fx-background-radius: 16;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.farm-badge-wystawiona {
+    -fx-background-color: #DBEAFE;
+    -fx-text-fill: #1D4ED8;
+}
+
+.farm-badge-czesciowo {
+    -fx-background-color: #FEF3C7;
+    -fx-text-fill: #B45309;
+}
+
+.farm-badge-zrealizowana {
+    -fx-background-color: #D1FAE5;
+    -fx-text-fill: #047857;
+}
+
+.farm-badge-anulowana {
+    -fx-background-color: #FEE2E2;
+    -fx-text-fill: #B91C1C;
+}
+
+.farm-badge-wygasla {
+    -fx-background-color: #E2E8F0;
+    -fx-text-fill: #475569;
+}
+
+/* Wiersz leku na recepcie */
+.farm-med-row {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10 14 10 14;
+}
+
+.farm-med-name {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F172A;
+}
+
+.farm-med-info {
+    -fx-font-size: 13px;
+    -fx-text-fill: #475569;
+}
+
+.farm-warning-banner {
+    -fx-background-color: #FEF2F2;
+    -fx-border-color: #FECACA;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10 14 10 14;
+    -fx-text-fill: #B91C1C;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+}
+
+/* ==========================================================================
+   PRAWY PANEL (OSTATNIE REALIZACJE)
+   ========================================================================== */
+.farm-right-panel {
+    -fx-background-color: #1E293B;
+    -fx-padding: 24 18 24 18;
+    -fx-pref-width: 310;
+    -fx-min-width: 280;
+    -fx-background-radius: 30;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 10, 0, -2, 0);
+}
+
+.farm-right-title {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F8FAFC;
+}
+
+.farm-history-card {
+    -fx-background-color: #334155;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: rgba(255, 255, 255, 0.08);
+    -fx-padding: 10 12 10 12;
+}
+
+.farm-history-card-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #F8FAFC;
+}
+
+.farm-history-card-meta {
+    -fx-font-size: 12px;
+    -fx-text-fill: #CBD5E1;
+}
+
+/* ==========================================================================
+   WIDOK PEŁNEJ HISTORII REALIZACJI
+   ========================================================================== */
+.farm-history-root {
+    -fx-background-color: #F8FAFC;
+    -fx-padding: 36 48 36 48;
+}
+
+.farm-history-table-row {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 14 18 14 18;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.04), 6, 0, 0, 2);
+}

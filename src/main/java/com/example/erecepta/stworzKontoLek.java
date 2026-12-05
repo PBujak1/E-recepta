@@ -1,181 +1,202 @@
 package com.example.erecepta;
 
-import com.example.erecepta.backend.client.ServerConnection;
-import javafx.geometry.HPos;
+import com.example.erecepta.backend.client.RejestracjaService;
+import com.example.erecepta.backend.dto.request.RejestracjaLekarzRequest;
+import com.example.erecepta.backend.dto.response.SpecjalizacjaResponse;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.stage.Window;
 
-import java.io.IOException;
+import java.util.List;
 
 public class stworzKontoLek {
-    VBox root = new VBox();
+    private final VBox root = new VBox(20);
+    private final RejestracjaService rejestracjaService = new RejestracjaService();
 
-    private Label imie;
-    private Label nazwisko;
-    private Label PZW;
-    private Label PESEL;
-    private String PESELString;
-    private String nazwiskoString;
-    private Label adres;
-    private Label telefon;
-    private Label email;
-    private Label wiek;
-    private Label plec;
-    private Label stareImieLabel = new Label("Stare Imie:");
-    private Label stareNazwiskoLabel = new Label("Stare Nazwisko:");
-    private Label starePZW = new Label("Stare PZW:");
-    private Label staryPeselLabel = new Label("Stary Pesel:");
-    private Label staryAdresLabel = new Label("Stary Adres:");
-    private Label staryTelefonLabel = new Label("Stary Telefon:");
-    private Label staryEmailLabel = new Label("Stary Email:");
-    private Label staryWiekLabel = new Label("Stary Wiek:");
-    private Label staraPlecLabel = new Label("Stara Płeć:");
+    private final TextField imieField = new TextField();
+    private final TextField nazwiskoField = new TextField();
+    private final TextField pzwField = new TextField();
+    private final TextField peselField = new TextField();
+    private final TextField adresField = new TextField();
+    private final TextField telefonField = new TextField();
+    private final TextField emailField = new TextField();
+    private final TextField wiekField = new TextField();
+    private final ComboBox<String> plecBox = new ComboBox<>();
+    private final ComboBox<SpecjalizacjaResponse> specjalizacjaBox = new ComboBox<>();
+    private final TextField opisField = new TextField();
 
-    private Label noweImieLabel = new Label("nowe Imie:");
-    private Label noweNazwiskoLabel = new Label("nowe Nazwisko:");
-    private Label NrPZW = new Label("NrPZW:");
-    private Label nowyPeselLabel = new Label("nowy Pesel:");
-    private Label nowyAdresLabel = new Label("nowy Adres:");
-    private Label nowyTelefonLabel = new Label("nowy Telefon:");
-    private Label nowyEmailLabel = new Label("nowy Email:");
-    private Label nowyWiekLabel = new Label("nowy Wiek:");
-    private Label nowaPlecLabel = new Label("nowa Płeć:");
+    private final Button wyjdz = new Button("Powrót do logowania");
+    private final Button akceptuj = new Button("Zarejestruj konto lekarza");
 
-    private TextField imieField = new TextField();
-    private TextField nazwiskoField = new TextField();
-    private TextField PZWField = new TextField();
-    private TextField peselField = new TextField();
-    private TextField adresField = new TextField();
-    private TextField telefonField = new TextField();
-    private TextField emailField = new TextField();
-    private TextField wiekField = new TextField();
-    private TextField plecField = new TextField();
+    private Runnable onRegistrationSuccess;
 
-    private String noweImie;
-    private String noweNazwisko;
-    private String nowyPZW;
-    private String nowyPesel;
-    private String nowyAdres;
-    private String nowyTelefon;
-    private String nowyEmail;
-    private String nowyWiek;
-    private String nowaPlec;
+    public stworzKontoLek() {
+        root.setPadding(new Insets(24, 48, 24, 48));
+        root.setAlignment(Pos.TOP_CENTER);
+        root.getStyleClass().add("farm-history-root");
 
-    private Button wyjdz = new Button("Wyjdz");
-    private Button akceptuj = new Button("Akceptuj");
+        Label title = new Label("Rejestracja konta lekarza");
+        title.getStyleClass().add("farm-center-title");
 
-    private Label title = new Label("STWÓRZ KONTO LEKARZA");
+        Label subtitle = new Label("Wprowadź dane lekarza oraz numer Prawa Wykonywania Zawodu (PWZ)");
+        subtitle.getStyleClass().add("farm-rx-meta");
 
-    public stworzKontoLek(String imie, String nazwisko, String PZW, String PESEL, String adres, String telefon, String email, String wiek, String plec) {
-        this.imie = new Label(imie);
-        this.nazwisko = new Label(nazwisko);
-        this.PZW = new Label(PZW);
-        this.PESEL = new Label(PESEL);
-        this.PESELString = PESEL;
-        this.nazwiskoString = nazwisko;
-        this.adres = new Label(adres);
-        this.telefon = new Label(telefon);
-        this.email = new Label(email);
-        this.wiek = new Label(wiek);
-        this.plec = new Label(plec);
+        imieField.setPromptText("Np. Marek");
+        nazwiskoField.setPromptText("Np. Zieliński");
+        pzwField.setPromptText("Numer PWZ (np. 100501)");
+        peselField.setPromptText("11 cyfr");
+        wiekField.setPromptText("Np. 40");
+        plecBox.getItems().addAll("Kobieta", "Mężczyzna");
+        plecBox.setPromptText("Wybierz płeć");
+        plecBox.setMaxWidth(Double.MAX_VALUE);
+        specjalizacjaBox.setPromptText("Wybierz specjalizację (opcjonalnie)");
+        specjalizacjaBox.setMaxWidth(Double.MAX_VALUE);
+        adresField.setPromptText("Adres gabinetu / zamieszkania");
+        telefonField.setPromptText("9 cyfr");
+        emailField.setPromptText("lekarz@klinika.pl");
+        opisField.setPromptText("Krótki opis praktyki (opcjonalnie)");
 
-        root.setPadding(new Insets(10, 10, 10, 10));
+        for (TextField tf : List.of(imieField, nazwiskoField, pzwField, peselField, wiekField, adresField, telefonField, emailField, opisField)) {
+            tf.getStyleClass().add("farm-text-field");
+            tf.setMaxWidth(Double.MAX_VALUE);
+        }
 
-        VBox titlePane = new VBox();
-        titlePane.getStyleClass().add("ustawieniaLek-title-pane");
-        titlePane.setAlignment(Pos.TOP_CENTER);
-        titlePane.getChildren().add(title);
+        // Pobranie listy specjalizacji z serwera
+        try {
+            List<SpecjalizacjaResponse> specjalizacje = rejestracjaService.getSpecjalizacje();
+            specjalizacjaBox.getItems().addAll(specjalizacje);
+        } catch (Exception ignored) {
+            // Jeśli lista specjalizacji nie jest dostępna, pole pozostaje opcjonalne
+        }
 
-        VBox mainPane = new VBox(50);
-        mainPane.getStyleClass().add("ustawieniaLek-main-pane");
+        VBox card = new VBox(16);
+        card.getStyleClass().add("farm-card");
+        card.setMaxWidth(840);
 
-        GridPane gridPane = new GridPane();
-        gridPane.setHgap(15);
-        gridPane.setVgap(15);
+        GridPane grid = new GridPane();
+        grid.setHgap(18);
+        grid.setVgap(10);
+        ColumnConstraints c1 = new ColumnConstraints();
+        c1.setPercentWidth(50);
+        c1.setHgrow(Priority.ALWAYS);
+        ColumnConstraints c2 = new ColumnConstraints();
+        c2.setPercentWidth(50);
+        c2.setHgrow(Priority.ALWAYS);
+        grid.getColumnConstraints().addAll(c1, c2);
 
-        ColumnConstraints col3 = new ColumnConstraints();
-        col3.setHalignment(HPos.RIGHT);
-        col3.setPercentWidth(12);
-        ColumnConstraints col4 = new ColumnConstraints();
-        col4.setHalignment(HPos.RIGHT);
-        col4.setHgrow(Priority.ALWAYS);
-        col4.setFillWidth(true);
-        gridPane.getColumnConstraints().addAll(col3, col4);
+        grid.add(createFieldBox("IMIĘ *", imieField), 0, 0);
+        grid.add(createFieldBox("NAZWISKO *", nazwiskoField), 1, 0);
+        grid.add(createFieldBox("NUMER PWZ *", pzwField), 0, 1);
+        grid.add(createFieldBox("PESEL (11 CYFR) *", peselField), 1, 1);
+        grid.add(createFieldBox("WIEK *", wiekField), 0, 2);
+        grid.add(createFieldBox("PŁEĆ *", plecBox), 1, 2);
+        grid.add(createFieldBox("TELEFON (9 CYFR) *", telefonField), 0, 3);
+        grid.add(createFieldBox("E-MAIL *", emailField), 1, 3);
+        grid.add(createFieldBox("ADRES *", adresField), 0, 4);
+        grid.add(createFieldBox("SPECJALIZACJA", specjalizacjaBox), 1, 4);
+        grid.add(createFieldBox("OPIS (OPCJONALNIE)", opisField), 0, 5, 2, 1);
 
-        gridPane.add(noweImieLabel, 0, 0);
-        gridPane.add(noweNazwiskoLabel, 0, 1);
-        gridPane.add(NrPZW, 0, 2);
-        gridPane.add(nowyPeselLabel, 0, 3);
-        gridPane.add(nowyAdresLabel, 0, 4);
-        gridPane.add(nowyTelefonLabel, 0, 5);
-        gridPane.add(nowyEmailLabel, 0, 6);
-        gridPane.add(nowyWiekLabel, 0, 7);
-        gridPane.add(nowaPlecLabel, 0, 8);
+        akceptuj.getStyleClass().add("farm-success-btn");
+        wyjdz.getStyleClass().add("farm-secondary-btn");
 
-        gridPane.add(imieField, 1, 0);
-        gridPane.add(nazwiskoField, 1, 1);
-        gridPane.add(PZWField, 1, 2);
-        gridPane.add(peselField, 1, 3);
-        gridPane.add(adresField, 1, 4);
-        gridPane.add(telefonField, 1, 5);
-        gridPane.add(emailField, 1, 6);
-        gridPane.add(wiekField, 1, 7);
-        gridPane.add(plecField, 1, 8);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox actions = new HBox(12, wyjdz, spacer, akceptuj);
+        actions.setAlignment(Pos.CENTER);
+        actions.setPadding(new Insets(10, 0, 0, 0));
 
-        HBox dolnyPanel = new HBox(600);
-        dolnyPanel.setAlignment(Pos.CENTER);
-        dolnyPanel.getStyleClass().add("ustawieniaLek-dolnyPanel");
-        HBox wyjdzHbox = new HBox();
-        wyjdzHbox.setAlignment(Pos.CENTER);
-        wyjdz.getStyleClass().add("ustawieniaLek-exit-btn");
-        wyjdzHbox.getChildren().addAll(wyjdz);
-        HBox resetujHbox = new HBox();
-        resetujHbox.setAlignment(Pos.CENTER);
-        akceptuj.getStyleClass().add("ustawieniaLek-dalej-btn");
-        resetujHbox.getChildren().add(akceptuj);
-        dolnyPanel.getChildren().addAll(resetujHbox, wyjdzHbox);
+        card.getChildren().addAll(grid, new Separator(), actions);
 
-        VBox.setVgrow(mainPane, Priority.ALWAYS);
-        mainPane.getChildren().addAll(gridPane, dolnyPanel);
+        VBox wrapper = new VBox(card);
+        wrapper.setAlignment(Pos.TOP_CENTER);
+        ScrollPane scroll = new ScrollPane(wrapper);
+        scroll.getStyleClass().add("farm-scroll");
+        scroll.setFitToWidth(true);
+        VBox.setVgrow(scroll, Priority.ALWAYS);
 
-        root.getChildren().addAll(
-                titlePane,
-                mainPane
-        );
+        root.getChildren().addAll(title, subtitle, scroll);
 
-        akceptuj.setOnAction(event -> {
-            noweImie = imieField.getText();
-            noweNazwisko = nazwiskoField.getText();
-            nowyPZW = PZWField.getText();
-            nowyPesel = peselField.getText();
-            nowyAdres = adresField.getText();
-            nowyTelefon = telefonField.getText();
-            nowyEmail = emailField.getText();
-            nowyWiek = wiekField.getText();
-            nowaPlec = plecField.getText();
-
-            ServerConnection serverConnection = new ServerConnection(PESELString, nazwiskoString);
-            try {
-                serverConnection.getNowyLek("nowyLek", noweImie, noweNazwisko, nowyPZW
-                        ,nowyPesel, nowyAdres, nowyTelefon, nowyEmail, nowyWiek, nowaPlec);
-                Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                alert.setTitle("UWAGA!");
-                alert.setHeaderText(null);
-                alert.setContentText("Poczekaj na sprawdzenie poprawności danych oraz licencji przez admina!");
-                alert.showAndWait();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        });
+        akceptuj.setOnAction(e -> zarejestrujLekarza());
     }
 
-    public Button getWyjdzBtn() {return wyjdz;}
+    // Konstruktor kompatybilny wstecznie
+    public stworzKontoLek(String imie, String nazwisko, String PZW, String PESEL,
+                          String adres, String telefon, String email, String wiek, String plec) {
+        this();
+    }
 
+    private VBox createFieldBox(String labelText, Control control) {
+        Label lbl = new Label(labelText);
+        lbl.getStyleClass().add("farm-input-label");
+        return new VBox(4, lbl, control);
+    }
+
+    private void zarejestrujLekarza() {
+        Integer nrPzw;
+        try {
+            nrPzw = Integer.parseInt(pzwField.getText().trim());
+        } catch (NumberFormatException ex) {
+            showAlert(Alert.AlertType.WARNING, "Błąd walidacji", "Numer PWZ musi być liczbą całkowitą.");
+            return;
+        }
+
+        Integer wiek;
+        try {
+            wiek = Integer.parseInt(wiekField.getText().trim());
+        } catch (NumberFormatException ex) {
+            showAlert(Alert.AlertType.WARNING, "Błąd walidacji", "Wiek musi być liczbą całkowitą.");
+            return;
+        }
+
+        RejestracjaLekarzRequest request = new RejestracjaLekarzRequest();
+        request.setImie(imieField.getText());
+        request.setNazwisko(nazwiskoField.getText());
+        request.setNrPzw(nrPzw);
+        request.setPesel(peselField.getText());
+        request.setWiek(wiek);
+        request.setPlec(plecBox.getValue());
+        request.setAdres(adresField.getText());
+        request.setNumerTelefonu(telefonField.getText());
+        request.setEmail(emailField.getText());
+        request.setOpis(opisField.getText());
+
+        SpecjalizacjaResponse wybranaSpec = specjalizacjaBox.getValue();
+        if (wybranaSpec != null) {
+            request.setIdSpecjalizacji(wybranaSpec.getIdSpecjalizacji());
+            request.setSpecjalizacja(wybranaSpec.getSpecjalizacja());
+        }
+
+        try {
+            rejestracjaService.zarejestrujLekarza(request);
+            showAlert(Alert.AlertType.INFORMATION, "Rejestracja zakończona",
+                    "Konto lekarza zostało utworzone!\nMożesz się teraz zalogować za pomocą nazwiska i numeru PESEL.");
+            if (onRegistrationSuccess != null) {
+                onRegistrationSuccess.run();
+            }
+        } catch (Exception ex) {
+            showAlert(Alert.AlertType.ERROR, "Błąd rejestracji", RejestracjaService.extractErrorMessage(ex));
+        }
+    }
+
+    private void showAlert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type);
+        Window activeWindow = Window.getWindows().stream().filter(Window::isShowing).findFirst().orElse(null);
+        if (activeWindow != null) {
+            alert.initOwner(activeWindow);
+        }
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
+
+    public void setOnRegistrationSuccess(Runnable onRegistrationSuccess) {
+        this.onRegistrationSuccess = onRegistrationSuccess;
+    }
+
+    public Button getWyjdzBtn() { return wyjdz; }
     public Parent getView() { return root; }
 }

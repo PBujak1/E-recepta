@@ -39,7 +39,8 @@ public class mainPacPanel {
     private final Button wizyta = new Button("Prośba o E-receptę");
     private final Button historia = new Button("Historia wizyt");
     private final Button nadchodzaceWizyty = new Button("Nadchodzace wizyty");
-    private final Button dawkowanie = new Button("Dawkowanie");
+    private final Button dawkowanie = new Button("Moje Recepty i Dawkowanie");
+    private final Button mojeDane = new Button("Moje dane i alergie");
 
     private final Button wyloguj = new Button("Wyloguj") ;
 
@@ -311,10 +312,10 @@ public class mainPacPanel {
                 mainButtonPanel
         );
 
-        HBox wylogujBox = new HBox();
+        HBox wylogujBox = new HBox(14);
         wylogujBox.setAlignment(Pos.BOTTOM_LEFT);
-
-        wylogujBox.getChildren().add(wyloguj);
+        mojeDane.getStyleClass().add("farm-primary-btn");
+        wylogujBox.getChildren().addAll(wyloguj, mojeDane);
         /*
            SCENA
         */
@@ -368,6 +369,8 @@ public class mainPacPanel {
     }
 
     public Button getWylogujButton() { return wyloguj; }
+
+    public Button getMojeDaneButton() { return mojeDane; }
 
     public Parent getView() { return root; }
 }

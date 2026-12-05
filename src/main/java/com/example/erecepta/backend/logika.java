@@ -6,9 +6,13 @@ import com.example.erecepta.backend.dto.request.ReceptaRequest;
 import com.example.erecepta.backend.dto.request.ReceptaZbiorczaRequest;
 import com.example.erecepta.backend.dto.response.*;
 import com.example.erecepta.backend.client.Authorization;
+import com.example.erecepta.backend.client.RejestracjaService;
+import com.example.erecepta.farmaceuta.historiaRealizacji;
+import com.example.erecepta.farmaceuta.mainFarmPanel;
 import com.example.erecepta.lekarz.*;
 import com.example.erecepta.logFX;
 import com.example.erecepta.pacjent.*;
+import com.example.erecepta.stworzKontoFarm;
 import com.example.erecepta.stworzKontoLek;
 import com.example.erecepta.stworzKontoPac;
 import javafx.application.Application;
@@ -57,7 +61,8 @@ public class logika extends Application {
                 Objects.requireNonNull(getClass().getResource("/css/mainPanels/mojaHistoria.css")).toExternalForm(),
                 Objects.requireNonNull(getClass().getResource("/css/mainPanels/mojeRecepty.css")).toExternalForm(),
                 Objects.requireNonNull(getClass().getResource("/css/mainPanels/nowaRecepta.css")).toExternalForm(),
-                Objects.requireNonNull(getClass().getResource("/css/mainPacPanels/nowaWizyta.css")).toExternalForm()
+                Objects.requireNonNull(getClass().getResource("/css/mainPacPanels/nowaWizyta.css")).toExternalForm(),
+                Objects.requireNonNull(getClass().getResource("/css/mainFarmPanels/styleFarm.css")).toExternalForm()
         );
 
         primaryStage.setScene(scene);
@@ -68,40 +73,35 @@ public class logika extends Application {
             primaryStage.close();
         });
 
+        Runnable powrotDoLogowania = () -> {
+            scene.setRoot(logFX1.getView());
+            logFX1.getLoginTextField().clear();
+            logFX1.getPasswordField().clear();
+        };
+
         logFX1.getStworzKontoPacjenta().setOnAction(e -> {
             stworzKontoPac stworzKontoPac = new stworzKontoPac();
             scene.setRoot(stworzKontoPac.getView());
 
-            stworzKontoPac.getExitButton().setOnAction(actionEvent -> {
-                scene.setRoot(logFX1.getView());
-                logFX1.getLoginTextField().clear();
-                logFX1.getPasswordField().clear();
-            });
+            stworzKontoPac.getExitButton().setOnAction(actionEvent -> powrotDoLogowania.run());
+            stworzKontoPac.setOnRegistrationSuccess(powrotDoLogowania);
         });
 
         logFX1.getStwórzKontoLekarza().setOnAction(e -> {
-            stworzKontoLek stworzKontoLek = new stworzKontoLek(
-                    "Tworzenie konta",
-                    "Tworzenie konta",
-                    "Tworzenie konta",
-                    "Tworzenie konta",
-                    "Tworzenie konta",
-                    "Tworzenie konta",
-                    "Tworzenie konta",
-                    "Tworzenie konta",
-                    "Tworzenie konta"
-            );
+            stworzKontoLek stworzKontoLek = new stworzKontoLek();
             scene.setRoot(stworzKontoLek.getView());
 
-            stworzKontoLek.getWyjdzBtn().setOnAction(actionEvent -> {
-                scene.setRoot(logFX1.getView());
-                logFX1.getLoginTextField().clear();
-                logFX1.getPasswordField().clear();
-            });
+            stworzKontoLek.getWyjdzBtn().setOnAction(actionEvent -> powrotDoLogowania.run());
+            stworzKontoLek.setOnRegistrationSuccess(powrotDoLogowania);
         });
-        /*
-        Tworzenie teraz przycisków akcji czyli co się ma dziać po naciśnięciu guziczków
-        */
+
+        logFX1.getStworzKontoFarmaceuty().setOnAction(e -> {
+            stworzKontoFarm stworzKontoFarm = new stworzKontoFarm();
+            scene.setRoot(stworzKontoFarm.getView());
+
+            stworzKontoFarm.getWyjdzBtn().setOnAction(actionEvent -> powrotDoLogowania.run());
+            stworzKontoFarm.setOnRegistrationSuccess(powrotDoLogowania);
+        });
         submit.setOnAction(e -> {
             if (loginField.getText().isEmpty() && passwordField.getText().isEmpty()) {
                 Alert alert = new Alert(Alert.AlertType.WARNING);
@@ -135,7 +135,16 @@ public class logika extends Application {
                 try {
                     response = authService.login(nazwisko123, pesel123, mode);
                 } catch (Exception ex) {
-                    throw new RuntimeException(ex);
+                    Alert alert = new Alert(Alert.AlertType.ERROR);
+                    alert.initOwner(primaryStage);
+                    alert.setTitle("Błąd połączenia");
+                    alert.setHeaderText(null);
+                    alert.setContentText("Nie udało się połączyć z serwerem: " + ex.getMessage());
+                    alert.showAndWait();
+                    return;
+                }
+                if (response == null) {
+                    return;
                 }
                 switch (mode) {
                     case 1:
@@ -148,18 +157,12 @@ public class logika extends Application {
                             scene.setRoot(mainPanelPac.getView());
 
                             mainPanelPac.getDawkowanieButton().setOnAction(event -> {
-                                try {
-                                    List<DawkowanieResponse> dawkowanie = mainController.getRecepty(PESEL);
-                                    dawkowanie dawkowaniePanel = new dawkowanie(dawkowanie);
+                                dawkowanie dawkowaniePanel = new dawkowanie(PESEL);
+                                scene.setRoot(dawkowaniePanel.getView());
 
-                                    scene.setRoot(dawkowaniePanel.getView());
-
-                                    dawkowaniePanel.getWyjdz().setOnAction(e1 -> {
-                                        scene.setRoot(mainPanelPac.getView());
-                                    });
-                                } catch (Exception ex) {
-                                    throw new RuntimeException(ex);
-                                }
+                                dawkowaniePanel.getWyjdz().setOnAction(e1 -> {
+                                    scene.setRoot(mainPanelPac.getView());
+                                });
                             });
 
                             mainPanelPac.getHistoriaButton().setOnAction(event -> {
@@ -204,6 +207,15 @@ public class logika extends Application {
                                 }
                             });
 
+                            mainPanelPac.getMojeDaneButton().setOnAction(event -> {
+                                mojeDanePacjenta danePanel = new mojeDanePacjenta(PESEL);
+                                scene.setRoot(danePanel.getView());
+
+                                danePanel.getWyjdzBtn().setOnAction(e1 -> {
+                                    scene.setRoot(mainPanelPac.getView());
+                                });
+                            });
+
                             mainPanelPac.getWylogujButton().setOnAction(event -> {
                                 scene.setRoot(logFX1.getView());
                                 logFX1.getLoginTextField().clear();
@@ -229,66 +241,122 @@ public class logika extends Application {
                                 scene.setRoot(logFX1.getView());
                             });
 
-                            //dodanie pozniej patrzenie który pacjent składał wniosek o recepte a przeniesienie wypisywanie tego panelu recept
+                            // Wprowadzanie nowego pacjenta bezpośrednio z panelu lekarza
+                            mainPanelLek.getNowyPacjentBtn().setOnAction(event -> {
+                                zarzadzajPacjentem formularz = new zarzadzajPacjentem(null);
+                                scene.setRoot(formularz.getView());
+
+                                formularz.getAnulujBtn().setOnAction(e1 -> scene.setRoot(mainPanelLek.getView()));
+                                formularz.setOnSavedCallback(nowyPesel -> {
+                                    scene.setRoot(mainPanelLek.getView());
+                                    mainPanelLek.getSearchField().setText(nowyPesel);
+                                    mainPanelLek.getWczytajBtn().fire();
+                                });
+                            });
 
                             mainPanelLek.getWczytajBtn().setOnAction(event -> {
                                 try {
-                                    String PESELp = mainPanelLek.getSearchField().getText();
-                                    PacjentDaneResponse danePacjenta = lekarzService.szukajDanePacjenta(String.valueOf(PESELp));
+                                    String PESELp = mainPanelLek.getSearchField().getText() != null
+                                            ? mainPanelLek.getSearchField().getText().trim() : "";
+                                    if (PESELp.isEmpty()) {
+                                        Alert alert = new Alert(Alert.AlertType.WARNING, "Wpisz numer PESEL pacjenta.");
+                                        alert.initOwner(primaryStage);
+                                        alert.showAndWait();
+                                        return;
+                                    }
+                                    PacjentDaneResponse danePacjenta = lekarzService.szukajDanePacjenta(PESELp);
                                     String imiePacjenta = danePacjenta.getImie();
                                     String nazwiskoPacjenta = danePacjenta.getNazwisko();
                                     String adresPacjenta = danePacjenta.getAdres();
                                     Integer wiekPacjenta = danePacjenta.getWiek();
                                     String plecPacjenta = danePacjenta.getPlec();
-                                    List<String> alergieTablica = danePacjenta.getAlergie();
+                                    List<String> alergieTablica = danePacjenta.getAlergie() != null
+                                            ? danePacjenta.getAlergie() : List.of();
 
                                     mainPanelLek.getImieINazwiskoPacjenta().setText(imiePacjenta + " " + nazwiskoPacjenta);
                                     mainPanelLek.getPESELPacjenta().setText(PESELp);
-                                    mainPanelLek.getAdresPacjenta().setText(adresPacjenta);
-                                    mainPanelLek.getPlec().setText(plecPacjenta);
-                                    mainPanelLek.getWiek().setText(wiekPacjenta.toString());
+                                    mainPanelLek.getAdresPacjenta().setText(adresPacjenta != null ? adresPacjenta : "-");
+                                    mainPanelLek.getPlec().setText(plecPacjenta != null ? plecPacjenta : "-");
+                                    mainPanelLek.getWiek().setText(wiekPacjenta != null ? wiekPacjenta.toString() : "-");
 
-                                    for (String alergia : alergieTablica) {
-                                        HBox allergyChip1 = new HBox(10);
+                                    // Odblokowanie edycji danych pacjenta i zarządzania alergiami
+                                    mainPanelLek.getEdytujPacjentaBtn().setDisable(false);
+                                    mainPanelLek.getNowaAlergiaField().setDisable(false);
+                                    mainPanelLek.getDodajAlergieBtn().setDisable(false);
 
-                                        Label alergieLabel = new Label(alergia);
+                                    mainPanelLek.getEdytujPacjentaBtn().setOnAction(editEvt -> {
+                                        zarzadzajPacjentem formularzEdycji = new zarzadzajPacjentem(danePacjenta);
+                                        scene.setRoot(formularzEdycji.getView());
+                                        formularzEdycji.getAnulujBtn().setOnAction(e1 -> scene.setRoot(mainPanelLek.getView()));
+                                        formularzEdycji.setOnSavedCallback(zapisanyPesel -> {
+                                            scene.setRoot(mainPanelLek.getView());
+                                            mainPanelLek.getSearchField().setText(zapisanyPesel);
+                                            mainPanelLek.getWczytajBtn().fire();
+                                        });
+                                    });
 
-                                        allergyChip1.getChildren().add(alergieLabel);
-                                        allergyChip1.getStyleClass().add("allergy-chip1");
-                                        allergyChip1.setAlignment(Pos.CENTER);
+                                    // Renderowanie alergii z możliwością usuwania
+                                    java.util.function.Consumer<List<String>> renderAlergie = new java.util.function.Consumer<>() {
+                                        @Override
+                                        public void accept(List<String> lista) {
+                                            mainPanelLek.getAllergyList().getChildren().clear();
+                                            if (lista == null || lista.isEmpty()) {
+                                                Label brak = new Label("Brak zapisanych alergii");
+                                                brak.setStyle("-fx-text-fill: #CBD5E1; -fx-font-size: 13px;");
+                                                mainPanelLek.getAllergyList().getChildren().add(brak);
+                                                return;
+                                            }
+                                            for (String alergia : lista) {
+                                                HBox allergyChip1 = new HBox(8);
+                                                Label alergieLabel = new Label(alergia);
+                                                Button usunBtn = new Button("✕");
+                                                usunBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 0 2 0 4;");
+                                                usunBtn.setOnAction(delEvt -> {
+                                                    try {
+                                                        List<String> noweAlergie = lekarzService.usunAlergiePacjenta(PESELp, alergia);
+                                                        accept(noweAlergie);
+                                                    } catch (Exception ex) {
+                                                        Alert err = new Alert(Alert.AlertType.ERROR, RejestracjaService.extractErrorMessage(ex));
+                                                        err.initOwner(primaryStage);
+                                                        err.showAndWait();
+                                                    }
+                                                });
+                                                allergyChip1.getChildren().addAll(alergieLabel, usunBtn);
+                                                allergyChip1.getStyleClass().add("allergy-chip1");
+                                                allergyChip1.setAlignment(Pos.CENTER);
+                                                mainPanelLek.getAllergyList().getChildren().add(allergyChip1);
+                                            }
+                                        }
+                                    };
+                                    renderAlergie.accept(alergieTablica);
 
-                                        mainPanelLek.getAllergyList().getChildren().add(allergyChip1);
-                                    }
+                                    Runnable dodajAlergieAction = () -> {
+                                        String nowa = mainPanelLek.getNowaAlergiaField().getText() != null
+                                                ? mainPanelLek.getNowaAlergiaField().getText().trim() : "";
+                                        if (nowa.isEmpty()) {
+                                            return;
+                                        }
+                                        try {
+                                            List<String> noweAlergie = lekarzService.dodajAlergiePacjenta(PESELp, nowa);
+                                            mainPanelLek.getNowaAlergiaField().clear();
+                                            renderAlergie.accept(noweAlergie);
+                                        } catch (Exception ex) {
+                                            Alert err = new Alert(Alert.AlertType.ERROR, RejestracjaService.extractErrorMessage(ex));
+                                            err.initOwner(primaryStage);
+                                            err.showAndWait();
+                                        }
+                                    };
+                                    mainPanelLek.getDodajAlergieBtn().setOnAction(aEvt -> dodajAlergieAction.run());
+                                    mainPanelLek.getNowaAlergiaField().setOnAction(aEvt -> dodajAlergieAction.run());
 
                                     mainPanelLek.getNowaRecepta().setOnAction(a -> {
-                                        nowaRecepta Recepta = new nowaRecepta(imiePacjenta, nazwiskoPacjenta, PESELp, PESEL);
-                                        scene.setRoot(Recepta.getView());
+                                        nowaRecepta receptaForm = new nowaRecepta(imiePacjenta, nazwiskoPacjenta, PESELp, PESEL);
+                                        scene.setRoot(receptaForm.getView());
 
-                                        Recepta.getDodaj().setOnAction(actionEvent -> {
-                                            String lek = Recepta.getNazwaLeku().getText();
-                                            String opakowania = Recepta.getLiczbaOpakowan().getText();
-                                            String odplatnosci = Recepta.getOdplatnosc().getText();
-                                            String dawkowanie = Recepta.getDawkowanie().getText();
-
-                                            ReceptaRequest request = new ReceptaRequest(
-                                                    Integer.valueOf(PESEL),
-                                                    Integer.valueOf(opakowania),
-                                                    lek,
-                                                    Integer.valueOf(odplatnosci),
-                                                    Integer.valueOf(dawkowanie)
-                                            );
-
-                                            try {
-                                                lekarzService.dodajRecepte(PESELp, request);
-                                            } catch (Exception ex) {
-                                                throw new RuntimeException(ex);
-                                            }
-                                            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                                            alert.initOwner(primaryStage);
-                                            alert.setTitle("UWAGA!");
-                                            alert.setHeaderText(null);
-                                            alert.setContentText("Dodano Lek do recepty!");
-                                            alert.showAndWait();
+                                        receptaForm.setOnReceptaGenerated(wygenerowana -> {
+                                            podgladRecepty podglad = new podgladRecepty(wygenerowana);
+                                            scene.setRoot(podglad.getView());
+                                            podglad.getPowrotBtn().setOnAction(b -> scene.setRoot(mainPanelLek.getView()));
                                         });
                                     });
 
@@ -319,11 +387,33 @@ public class logika extends Application {
                                         mainPanelLek.getContentPane().setContent(historiaPane);
                                     });
 
+                                    Runnable odswiezSzybkieLeki = new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            mainPanelLek.getNowyLek().getChildren().clear();
+                                            List<String> lista = mainPanelLek.getMedList();
+                                            for (int i = 0; i < lista.size(); i++) {
+                                                final int idx = i;
+                                                Label lbl = new Label((i + 1) + ". " + lista.get(i) + " (1 Op.)");
+                                                Button delBtn = new Button("✕");
+                                                delBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #DC2626; -fx-font-weight: bold; -fx-cursor: hand;");
+                                                delBtn.setOnAction(ev -> {
+                                                    lista.remove(idx);
+                                                    run();
+                                                });
+                                                HBox row = new HBox(8, lbl, delBtn);
+                                                row.setAlignment(Pos.CENTER_LEFT);
+                                                mainPanelLek.getNowyLek().getChildren().add(row);
+                                            }
+                                        }
+                                    };
+
                                     mainPanelLek.getDodajLekBtn().setOnAction(e1 -> {
-                                        String tekst = mainPanelLek.getLekField().getText();
-                                        if (!mainPanelLek.getLekField().getText().isEmpty()) {
+                                        String tekst = mainPanelLek.getLekField().getText() != null
+                                                ? mainPanelLek.getLekField().getText().trim() : "";
+                                        if (!tekst.isEmpty()) {
                                             mainPanelLek.getMedList().add(tekst);
-                                            mainPanelLek.getNowyLek().getChildren().add(new Label(mainPanelLek.getMedList().size() + ". " + tekst + " (1 Op.)"));
+                                            odswiezSzybkieLeki.run();
                                             mainPanelLek.getLekField().clear();
                                         } else {
                                             Alert alert = new Alert(Alert.AlertType.WARNING);
@@ -336,36 +426,47 @@ public class logika extends Application {
                                     });
 
                                     mainPanelLek.getWypiszBtn().setOnAction(e2 -> {
-                                        List<LekItemRequest> listaLekow = new ArrayList<>();
-                                        for (int i = 0; i < mainPanelLek.getMedList().size(); i++) {
-                                            listaLekow.add(new LekItemRequest(
-                                                    mainPanelLek.getMedList().get(i),
-                                                    1,
-                                                    0,
-                                                    1
-                                            ));
+                                        if (mainPanelLek.getMedList().isEmpty()) {
+                                            Alert alert = new Alert(Alert.AlertType.WARNING);
+                                            alert.initOwner(primaryStage);
+                                            alert.setTitle("Pusta recepta");
+                                            alert.setHeaderText(null);
+                                            alert.setContentText("Dodaj co najmniej jeden lek przed wypisaniem recepty.");
+                                            alert.showAndWait();
+                                            return;
                                         }
 
-                                        ReceptaZbiorczaRequest request = new ReceptaZbiorczaRequest(
-                                                PESEL,
-                                                listaLekow
-                                        );
+                                        List<LekItemRequest> listaLekow = new ArrayList<>();
+                                        for (String nazwa : mainPanelLek.getMedList()) {
+                                            listaLekow.add(new LekItemRequest(nazwa, 1, 0, 1));
+                                        }
+
+                                        ReceptaZbiorczaRequest request = new ReceptaZbiorczaRequest(PESEL, 30, listaLekow);
 
                                         try {
-                                            lekarzService.dodajRecepte(PESELp, request);
-                                        } catch (Exception ex) {
-                                            throw new RuntimeException(ex);
-                                        }
+                                            ReceptaFarmaceutaResponse wygenerowana = lekarzService.dodajRecepte(PESELp, request);
+                                            mainPanelLek.getMedList().clear();
+                                            mainPanelLek.getNowyLek().getChildren().clear();
 
-                                        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-                                        alert.setTitle("UWAGA!");
-                                        alert.setHeaderText(null);
-                                        alert.setContentText("Dodano Lek!");
-                                        alert.showAndWait();
-                                        mainPanelLek.getSearchField().setText("");
+                                            podgladRecepty podglad = new podgladRecepty(wygenerowana);
+                                            scene.setRoot(podglad.getView());
+                                            podglad.getPowrotBtn().setOnAction(b -> scene.setRoot(mainPanelLek.getView()));
+                                        } catch (Exception ex) {
+                                            Alert err = new Alert(Alert.AlertType.ERROR);
+                                            err.initOwner(primaryStage);
+                                            err.setTitle("Błąd wystawiania recepty");
+                                            err.setHeaderText(null);
+                                            err.setContentText(RejestracjaService.extractErrorMessage(ex));
+                                            err.showAndWait();
+                                        }
                                     });
                                 } catch (Exception ex) {
-                                    throw new RuntimeException(ex);
+                                    Alert err = new Alert(Alert.AlertType.ERROR);
+                                    err.initOwner(primaryStage);
+                                    err.setTitle("Nie znaleziono pacjenta");
+                                    err.setHeaderText(null);
+                                    err.setContentText("Nie udało się wczytać danych pacjenta dla podanego numeru PESEL.\nMożesz dodać nowego pacjenta przyciskiem '+ Nowy pacjent'.");
+                                    err.showAndWait();
                                 }
                             });
 
@@ -380,7 +481,6 @@ public class logika extends Application {
 
                             LekarzDaneResponse daneLekarza = lekarzService.getDaneLekarza(String.valueOf(PESEL));
                             String IDLekarza = daneLekarza.getIdLekarza() != null && !daneLekarza.getIdLekarza().isEmpty() ? daneLekarza.getIdLekarza() : lekarzService.getIdLekarza(PESEL);
-                            String recepta = lekarzService.getReceptyString(IDLekarza);
                             String adres1 = daneLekarza.getAdres();
                             String telefon1 = daneLekarza.getTelefon();
                             String email1 = daneLekarza.getEmail();
@@ -406,7 +506,7 @@ public class logika extends Application {
                             });
 
                             mainPanelLek.getMojeReceptaBtn().setOnAction(actionEvent -> {
-                                mojeRecepty mr = new mojeRecepty(recepta);
+                                mojeRecepty mr = new mojeRecepty(IDLekarza);
                                 scene.setRoot(mr.getView());
 
                                 mr.getWyjdz().setOnAction(a -> {
@@ -430,6 +530,46 @@ public class logika extends Application {
 
                             nowaRecepta.getWyjdzBtn().setOnAction(a1 -> {
                                 scene.setRoot(mainPanelLek.getView());
+                            });
+                        } catch (Exception ex) {
+                            throw new RuntimeException(ex);
+                        }
+                        break;
+                    case 3:
+                        try {
+                            imie = response.getImie();
+                            nazwisko = response.getNazwisko();
+                            Integer idFarmaceuty = response.getId();
+
+                            mainFarmPanel farmPanel = new mainFarmPanel(idFarmaceuty, imie, nazwisko);
+                            scene.setRoot(farmPanel.getView());
+
+                            farmPanel.getWylogujBtn().setOnAction(event -> {
+                                logFX1.getLoginTextField().clear();
+                                logFX1.getPasswordField().clear();
+                                scene.setRoot(logFX1.getView());
+                            });
+
+                            farmPanel.getHistoriaBtn().setOnAction(event -> {
+                                try {
+                                    List<RealizacjaHistoriaResponse> historia = farmPanel
+                                            .getFarmaceutaService()
+                                            .getHistoriaRealizacji(idFarmaceuty);
+                                    historiaRealizacji histView = new historiaRealizacji(historia);
+                                    scene.setRoot(histView.getView());
+
+                                    histView.getWyjdzBtn().setOnAction(e1 -> {
+                                        farmPanel.zaladujPodgladHistorii();
+                                        scene.setRoot(farmPanel.getView());
+                                    });
+                                } catch (Exception ex) {
+                                    Alert err = new Alert(Alert.AlertType.ERROR);
+                                    err.initOwner(primaryStage);
+                                    err.setTitle("Błąd");
+                                    err.setHeaderText(null);
+                                    err.setContentText("Nie udało się wczytać historii realizacji: " + ex.getMessage());
+                                    err.showAndWait();
+                                }
                             });
                         } catch (Exception ex) {
                             throw new RuntimeException(ex);

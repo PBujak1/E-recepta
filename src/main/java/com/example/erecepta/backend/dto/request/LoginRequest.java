@@ -4,6 +4,7 @@ public class LoginRequest {
 
     private String nazwisko;
     private String PESEL;
+    private String nrPzw;
 
     public LoginRequest() {
     }
@@ -27,5 +28,13 @@ public class LoginRequest {
 
     public void setPESEL(String PESEL) {
         this.PESEL = PESEL;
+    }
+
+    public String getNrPzw() {
+        return nrPzw;
+    }
+
+    public void setNrPzw(String nrPzw) {
+        this.nrPzw = nrPzw;
     }
 }

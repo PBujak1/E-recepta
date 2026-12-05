@@ -1,7 +1,10 @@
 package com.example.erecepta.backend.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import java.util.List;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class PacjentDaneResponse {
     String imie;
     String nazwisko;
@@ -9,6 +12,8 @@ public class PacjentDaneResponse {
     String plec;
     Integer wiek;
     String adres;
+    Integer numerTelefonu;
+    String email;
     private List<WizytyResponse> wizyty;
     private List<String> alergie;
 
@@ -88,5 +93,21 @@ public class PacjentDaneResponse {
 
     public void setWizyty(List<WizytyResponse> wizyty) {
         this.wizyty = wizyty;
+    }
+
+    public Integer getNumerTelefonu() {
+        return numerTelefonu;
+    }
+
+    public void setNumerTelefonu(Integer numerTelefonu) {
+        this.numerTelefonu = numerTelefonu;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 }
