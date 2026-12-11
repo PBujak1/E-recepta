@@ -3,7 +3,7 @@
    ========================================================================== */
 
 .root, .logFX-root-panel {
-    -fx-background-color: linear-gradient(to bottom right, #0F172A, #1E293B, #334155);
+    -fx-background-color: linear-gradient(to bottom , white, #34495E);
     -fx-font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
     -fx-padding: 30;
     -fx-alignment: center;

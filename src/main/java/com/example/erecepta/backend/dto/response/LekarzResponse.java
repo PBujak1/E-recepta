@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class LekarzResponse {
+    private Integer idLekarza;
     private String imie;
     private String NrPzw;
     private String Email;
@@ -31,6 +32,14 @@ public class LekarzResponse {
         this.NumerTelefonu = NumerTelefonu;
         this.Opis = Opis;
         this.Pesel = Pesel;
+    }
+
+    public Integer getIdLekarza() {
+        return idLekarza;
+    }
+
+    public void setIdLekarza(Integer idLekarza) {
+        this.idLekarza = idLekarza;
     }
 
     public String getNrPzw() {

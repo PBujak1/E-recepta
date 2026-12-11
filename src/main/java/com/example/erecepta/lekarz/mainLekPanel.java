@@ -1,8 +1,11 @@
 package com.example.erecepta.lekarz;
 
+import com.example.erecepta.backend.client.LekarzService;
+import com.example.erecepta.backend.dto.response.ProsbaEReceptaResponse;
 import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon;
 import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView;
 import javafx.geometry.HPos;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
@@ -43,16 +46,15 @@ public class mainLekPanel {
     private Label PESELPacjenta = new Label("");
     private Label adresLabel = new Label("Adres: ");
     private Label adresPacjenta = new Label("");
-    private Label typReceptyLabel = new Label("Leki do recepty");
+    private Label typReceptyLabel = new Label("Prośby pacjentów o e-receptę");
+    private final VBox prosbyContainer = new VBox(10);
+    private final Button odswiezProsbyBtn = new Button("Odśwież");
+    private final LekarzService lekarzService = new LekarzService();
     private Button wczytajBtn = new Button("Wczytaj");
-    private Button nowyPacjentBtn = new Button("+ Nowy pacjent");
-    private Button edytujPacjentaBtn = new Button("Edytuj dane pacjenta");
     private Button wypiszBtn = new Button("Wypisz Receptę");
     private Button dodajLekBtn = new Button("Dodaj Lek");
     private final TextField searchField = new TextField();
     private final TextField lekField = new TextField();
-    private final TextField nowaAlergiaField = new TextField();
-    private final Button dodajAlergieBtn = new Button("+");
 
     private final VBox allergyList = new VBox(12);
     ScrollPane contentPane = new ScrollPane();
@@ -149,11 +151,9 @@ public class mainLekPanel {
 
         HBox topBox = new HBox(10);
         topBox.setAlignment(Pos.CENTER);
-        nowyPacjentBtn.getStyleClass().add("farm-success-btn");
         topBox.getChildren().addAll(
                 searchBox1,
-                wczytajBtn,
-                nowyPacjentBtn
+                wczytajBtn
         );
 
         /* Dane pacjenta */
@@ -186,9 +186,7 @@ public class mainLekPanel {
         danePacjenta.add(adresLabel, 2, 2);
         danePacjenta.add(adresPacjenta, 3, 2);
 
-        edytujPacjentaBtn.getStyleClass().add("farm-secondary-btn");
-        edytujPacjentaBtn.setDisable(true);
-        HBox cardHeader = new HBox(12, karta, edytujPacjentaBtn);
+        HBox cardHeader = new HBox(12, karta);
         cardHeader.setAlignment(Pos.CENTER);
 
         titleMiddle.getChildren().addAll(
@@ -198,53 +196,36 @@ public class mainLekPanel {
         );
 
         /*
-            DODANIE LEKÓW DO NOWEJ RECEPTY
-            PO WYSZUKANIU PACJENTA MOŻNA SZYBKO DODAĆ PARĘ LEKÓW
-            LEKI SĄ ZAWSZE DO 1 OPAKOWANIA
+            PANEL PROŚB PACJENTÓW O E-RECEPTĘ (ZAMIAST SZYBKIEGO DODAWANIA LEKÓW)
         */
-
-        //Środkowy panel wyszukiwanie leku
-        HBox searchBox2 = new HBox(8);
-        lekField.setPromptText("Wyszukaj lek z bazy...");
-        searchBox2.getChildren().addAll(searchIcon2, lekField);
-        com.example.erecepta.lekarz.nowaRecepta.podlaczPodpowiedziLekow(lekField, new com.example.erecepta.backend.client.LekarzService());
-
-        searchBox2.setAlignment(Pos.CENTER_LEFT);
-
-        HBox.setHgrow(lekField, Priority.ALWAYS);
-        lekField.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(searchBox2, Priority.ALWAYS);
-
         VBox botBox = new VBox(10);
-        botBox.setAlignment(Pos.CENTER);
+        botBox.setAlignment(Pos.TOP_CENTER);
         VBox.setVgrow(botBox, Priority.ALWAYS);
 
         Region spacer1 = new Region();
 
-        HBox searchMed = new HBox(10);
-        searchMed.setAlignment(Pos.CENTER_LEFT);
-        searchMed.getChildren().addAll(
-                searchBox2,
-                dodajLekBtn
-        );
+        odswiezProsbyBtn.getStyleClass().add("farm-secondary-btn");
+        odswiezProsbyBtn.setOnAction(e -> odswiezProsby());
 
-        ScrollPane lekiScrollPane = new ScrollPane(nowyLek);
+        Region headerSpacer = new Region();
+        HBox.setHgrow(headerSpacer, Priority.ALWAYS);
+        HBox prosbyHeader = new HBox(10, typReceptyLabel, headerSpacer, odswiezProsbyBtn);
+        prosbyHeader.setAlignment(Pos.CENTER_LEFT);
+
+        prosbyContainer.setPadding(new Insets(4));
+        ScrollPane lekiScrollPane = new ScrollPane(prosbyContainer);
         lekiScrollPane.setFitToWidth(true);
         lekiScrollPane.setPrefHeight(300);
+        VBox.setVgrow(lekiScrollPane, Priority.ALWAYS);
         lekiScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         lekiScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
 
-        HBox bottomBtn = new HBox();
-        bottomBtn.setAlignment(Pos.CENTER);
-        VBox.setVgrow(bottomBtn, Priority.ALWAYS);
-        bottomBtn.getChildren().addAll(wypiszBtn);
-
         botBox.getChildren().addAll(
-                typReceptyLabel,
-                searchMed, new Separator(),
-                lekiScrollPane,
-                bottomBtn
+                prosbyHeader, new Separator(),
+                lekiScrollPane
         );
+
+        odswiezProsby();
 
         centerPanel.getChildren().addAll(
                 titleBox,
@@ -291,17 +272,7 @@ public class mainLekPanel {
         contentPane.setMaxHeight(Double.MAX_VALUE);
         contentPane.setContent(emptyPane);
 
-        // Sekcja alergii (40% wysokości panelu)
-        nowaAlergiaField.setPromptText("Dodaj alergię...");
-        nowaAlergiaField.getStyleClass().add("farm-text-field");
-        HBox.setHgrow(nowaAlergiaField, Priority.ALWAYS);
-        dodajAlergieBtn.getStyleClass().add("farm-primary-btn");
-        dodajAlergieBtn.setDisable(true);
-        nowaAlergiaField.setDisable(true);
-        HBox addAllergyBox = new HBox(8, nowaAlergiaField, dodajAlergieBtn);
-        addAllergyBox.setAlignment(Pos.CENTER);
-
-        VBox allergySection = new VBox(12, titleBoxP, addAllergyBox, contentPane2);
+        VBox allergySection = new VBox(12, titleBoxP, contentPane2);
         VBox.setVgrow(contentPane2, Priority.ALWAYS);
         allergySection.setMinHeight(0);
         contentPane2.setMinHeight(0);
@@ -352,8 +323,6 @@ public class mainLekPanel {
         searchBox1.getStyleClass().add("mainLekPanel-search-box");
         karta.getStyleClass().add("mainLekPanel-karta");
         imieINazwiskoPacjenta.getStyleClass().add("mainLekPanel-imie-nazwisko");
-        searchBox2.getStyleClass().add("mainLekPanel-search-box2");
-        wypiszBtn.getStyleClass().add("mainLekPanel-wypisz-recepte");
         botBox.getStyleClass().add("mainLekPanel-bottom-btn");
         warningIcon.getStyleClass().add("mainLekPanel-allergy-alert-icon");
         allergyTitle.getStyleClass().add("mainLekPanel-allergy-title");
@@ -401,6 +370,93 @@ public class mainLekPanel {
         });
     }
 
+    public void odswiezProsby() {
+        prosbyContainer.getChildren().clear();
+        try {
+            List<ProsbaEReceptaResponse> prosby = lekarzService.getProsbyLekarzaByPesel(pesel);
+            if (prosby.isEmpty()) {
+                Label empty = new Label("Brak próśb pacjentów o e-receptę.");
+                empty.getStyleClass().add("farm-rx-meta");
+                prosbyContainer.getChildren().add(empty);
+                return;
+            }
+
+            for (ProsbaEReceptaResponse p : prosby) {
+                VBox card = new VBox(6);
+                card.getStyleClass().add("farm-rx-item");
+
+                String pacjentNazwa = (p.getImiePacjenta() != null ? p.getImiePacjenta() : "")
+                        + " " + (p.getNazwiskoPacjenta() != null ? p.getNazwiskoPacjenta() : "");
+                String peselPacjenta = p.getPeselPacjenta() != null ? p.getPeselPacjenta() : "";
+                Label header = new Label(pacjentNazwa.trim() + "  •  PESEL: " + peselPacjenta);
+                header.getStyleClass().add("farm-med-name");
+
+                String norm = p.getStatus() != null ? p.getStatus().trim().toLowerCase() : "oczekujaca";
+                Label badge = new Label(switch (norm) {
+                    case "zrealizowana" -> "Zrealizowana";
+                    case "odrzucona" -> "Odrzucona";
+                    default -> "Oczekująca";
+                });
+                badge.getStyleClass().add("farm-badge");
+                switch (norm) {
+                    case "zrealizowana" -> badge.getStyleClass().add("farm-badge-zrealizowana");
+                    case "odrzucona" -> badge.getStyleClass().add("farm-badge-anulowana");
+                    default -> badge.getStyleClass().add("farm-badge-wystawiona");
+                }
+
+                Region sp = new Region();
+                HBox.setHgrow(sp, Priority.ALWAYS);
+                HBox topRow = new HBox(8, header, sp, badge);
+                topRow.setAlignment(Pos.CENTER_LEFT);
+
+                Label date = new Label("Zgłoszono: " + (p.getDataZgloszenia() != null ? p.getDataZgloszenia() : "-"));
+                date.getStyleClass().add("farm-rx-meta");
+
+                Label opis = new Label(p.getOpisObjawow() != null ? p.getOpisObjawow() : "");
+                opis.getStyleClass().add("farm-med-info");
+                opis.setWrapText(true);
+
+                HBox actionsRow = new HBox(8);
+                actionsRow.setAlignment(Pos.CENTER_RIGHT);
+                Label hint = new Label("Kliknij, aby wczytać pacjenta po PESEL");
+                hint.setStyle("-fx-font-size: 11px; -fx-text-fill: #2563EB;");
+                Region actSp = new Region();
+                HBox.setHgrow(actSp, Priority.ALWAYS);
+                actionsRow.getChildren().addAll(hint, actSp);
+
+                if ("oczekujaca".equals(norm)) {
+                    Button doneBtn = new Button("Oznacz jako zrealizowaną");
+                    doneBtn.getStyleClass().add("farm-secondary-btn");
+                    doneBtn.setStyle("-fx-padding: 5 10 5 10; -fx-font-size: 12px;");
+                    doneBtn.setOnAction(ev -> {
+                        ev.consume();
+                        try {
+                            lekarzService.zmienStatusProsby(p.getIdProsby(), "zrealizowana");
+                            odswiezProsby();
+                        } catch (Exception ex) {
+                            new Alert(Alert.AlertType.ERROR, "Nie udało się zmienić statusu prośby.").showAndWait();
+                        }
+                    });
+                    actionsRow.getChildren().add(doneBtn);
+                }
+
+                card.getChildren().addAll(topRow, date, opis, actionsRow);
+                card.setOnMouseClicked(ev -> {
+                    if (!peselPacjenta.isBlank()) {
+                        searchField.setText(peselPacjenta);
+                        wczytajBtn.fire();
+                    }
+                });
+
+                prosbyContainer.getChildren().add(card);
+            }
+        } catch (Exception ex) {
+            Label err = new Label("Nie udało się pobrać próśb pacjentów.");
+            err.getStyleClass().add("farm-rx-meta");
+            prosbyContainer.getChildren().add(err);
+        }
+    }
+
     public Button getHistoryBtn() {return historia;}
     public Button getMojeReceptaBtn() { return mojeRecepty; }
     public Button getUstawieniaLek() { return ustawienia; }
@@ -429,8 +485,4 @@ public class mainLekPanel {
     public ScrollPane getContentPane() { return contentPane; }
     public List<String> getMedList() { return MedList; }
     public VBox getNowyLek() { return nowyLek; }
-    public Button getNowyPacjentBtn() { return nowyPacjentBtn; }
-    public Button getEdytujPacjentaBtn() { return edytujPacjentaBtn; }
-    public TextField getNowaAlergiaField() { return nowaAlergiaField; }
-    public Button getDodajAlergieBtn() { return dodajAlergieBtn; }
 }

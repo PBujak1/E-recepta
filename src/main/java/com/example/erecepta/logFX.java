@@ -16,7 +16,6 @@ public class logFX {
     private final Label welcome = new Label("Witaj ponownie!");
     private final Label subtitle = new Label("Zaloguj się, aby uzyskać dostęp do systemu");
     private final Label mode = new Label("Logowanie jako Pacjent");
-    private final Label resetHasla = new Label("Nie pamiętasz hasła? Zrestartuj");
 
     private final Label text1 = new Label("Nazwisko:");
     private final Label text2 = new Label("PESEL:");
@@ -152,15 +151,13 @@ public class logFX {
         registrationSection.setAlignment(Pos.CENTER);
         registrationSection.getChildren().addAll(noAccountLabel, registerBox);
 
-        // 6. Stopka (Reset hasła + Wyjdź)
-        resetHasla.getStyleClass().add("logFX-reset-btn");
         wyjdz.getStyleClass().add("logFX-exit-btn");
 
         HBox footerBox = new HBox(20);
         footerBox.setAlignment(Pos.CENTER);
         Region footerSpacer = new Region();
         HBox.setHgrow(footerSpacer, Priority.ALWAYS);
-        footerBox.getChildren().addAll(resetHasla, footerSpacer, wyjdz);
+        footerBox.getChildren().addAll(footerSpacer, wyjdz);
 
         // Złożenie karty
         card.getChildren().addAll(

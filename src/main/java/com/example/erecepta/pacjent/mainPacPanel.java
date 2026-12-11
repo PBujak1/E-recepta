@@ -2,6 +2,7 @@ package com.example.erecepta.pacjent;
 
 import com.example.erecepta.backend.client.PacjentController;
 import com.example.erecepta.backend.dto.response.PacjentLekarzResponse;
+import com.example.erecepta.backend.dto.response.ReceptaFarmaceutaResponse;
 import com.example.erecepta.backend.dto.response.WizytaPacjentaResponse;
 import de.jensd.fx.glyphs.fontawesome.FontAwesomeIcon;
 import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView;
@@ -15,6 +16,10 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import static com.example.erecepta.pacjent.nowaWizyta.setImage;
@@ -29,11 +34,6 @@ public class mainPacPanel {
 
     private final FontAwesomeIconView profileIcon = new FontAwesomeIconView(FontAwesomeIcon.USER_CIRCLE);
     private final FontAwesomeIconView belloIcon = new FontAwesomeIconView(FontAwesomeIcon.BELL);
-
-    private Label warningTestLabel1 = new Label("Recepta 1 kończy się za 2 dni!");
-    private Label warningTestLabel2 = new Label("Recepta 2 kończy się za 4 dni!");
-    private Label notificationLabel1 = new Label("Otrzymano nową ereceptę!");
-    private Label notificationLabel2 = new Label("Otrzymano nową ereceptę!");
 
     //Guziki z panelem z guziczkami
     private final Button wizyta = new Button("Prośba o E-receptę");
@@ -63,16 +63,50 @@ public class mainPacPanel {
         }
 
         List<PacjentLekarzResponse> lekarze = danePacjenta.getLekarzePacjenta(pesel);
-        Label[] warningLabel = new Label[]{
-                warningTestLabel1,
-                warningTestLabel2,
-                warningTestLabel1
-        };
 
-        Label[] notificationLabel = new Label[]{
-                notificationLabel1,
-                notificationLabel2,
-        };
+        List<ReceptaFarmaceutaResponse> recepty;
+        try {
+            recepty = danePacjenta.getPelneReceptyPacjenta(pesel);
+        } catch (Exception ex) {
+            recepty = List.of();
+        }
+
+        LocalDate dzisiaj = LocalDate.now();
+        List<ReceptaFarmaceutaResponse> aktywneRecepty = recepty.stream()
+                .filter(rx -> !rx.isWygasla())
+                .filter(rx -> "wystawiona".equalsIgnoreCase(rx.getStatus())
+                        || "czesciowo".equalsIgnoreCase(rx.getStatus()))
+                .sorted(Comparator.comparing(
+                        (ReceptaFarmaceutaResponse rx) -> rx.getIdRecepty() != null ? rx.getIdRecepty() : 0
+                ).reversed())
+                .toList();
+
+        List<String> ostrzezenia = new ArrayList<>();
+        aktywneRecepty.stream()
+                .filter(rx -> rx.getDataWaznosci() != null && !rx.getDataWaznosci().isBlank())
+                .map(rx -> {
+                    try {
+                        LocalDate waznaDo = LocalDate.parse(rx.getDataWaznosci().trim());
+                        long dni = ChronoUnit.DAYS.between(dzisiaj, waznaDo);
+                        return new Object[]{rx, dni};
+                    } catch (Exception e) {
+                        return null;
+                    }
+                })
+                .filter(pair -> pair != null && (long) pair[1] >= 0 && (long) pair[1] <= 7)
+                .sorted(Comparator.comparingLong(pair -> (long) pair[1]))
+                .forEach(pair -> {
+                    ReceptaFarmaceutaResponse rx = (ReceptaFarmaceutaResponse) pair[0];
+                    long dni = (long) pair[1];
+                    String nr = rx.getIdRecepty() != null ? "#" + rx.getIdRecepty() : "";
+                    if (dni == 0) {
+                        ostrzezenia.add("Recepta " + nr + " wygasa dzisiaj!");
+                    } else if (dni == 1) {
+                        ostrzezenia.add("Recepta " + nr + " kończy się jutro!");
+                    } else {
+                        ostrzezenia.add("Recepta " + nr + " kończy się za " + dni + " dni!");
+                    }
+                });
 
         /*
         Panel górny który zawiera ikonki, powiadomienia oraz nazwę profilu użytkownika
@@ -81,7 +115,7 @@ public class mainPacPanel {
         HBox nameBox = new HBox(20);
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        if (notificationLabel.length > 0) {
+        if (!ostrzezenia.isEmpty() || !aktywneRecepty.isEmpty()) {
             Label imieNazwisko = new Label(nazwa);
 
             nameBox.setAlignment(Pos.CENTER_LEFT);
@@ -119,44 +153,68 @@ public class mainPacPanel {
          */
         VBox warningsBox = new VBox(10);
 
-        for (int i = 1; i < warningLabel.length ; i++) {
-            HBox warningBox = new HBox(10);
-            warningBox.setAlignment(Pos.CENTER_LEFT);
-            warningBox.getStyleClass().add("mainPacPanel-warningBox");
+        if (ostrzezenia.isEmpty()) {
+            Label brakOstrzezen = new Label("Brak recept bliskich wygaśnięcia");
+            brakOstrzezen.setStyle("-fx-text-fill: #CBD5E1; -fx-font-size: 13px;");
+            warningsBox.getChildren().add(brakOstrzezen);
+        } else {
+            for (String tekst : ostrzezenia) {
+                HBox warningBox = new HBox(10);
+                warningBox.setAlignment(Pos.CENTER_LEFT);
+                warningBox.getStyleClass().add("mainPacPanel-warningBox");
 
-            FontAwesomeIconView warningIcon = new FontAwesomeIconView(FontAwesomeIcon.WARNING);
-            warningIcon.getStyleClass().add("mainPacPanel-warningIcon");
-            warningIcon.setFill(Color.ORANGE);
+                FontAwesomeIconView warningIcon = new FontAwesomeIconView(FontAwesomeIcon.WARNING);
+                warningIcon.getStyleClass().add("mainPacPanel-warningIcon");
+                warningIcon.setFill(Color.ORANGE);
 
-            warningBox.getChildren().addAll(warningIcon, warningLabel[i]);
-            warningsBox.getChildren().add(warningBox);
+                Label warningText = new Label(tekst);
+                warningText.setWrapText(true);
+                warningBox.getChildren().addAll(warningIcon, warningText);
+                warningsBox.getChildren().add(warningBox);
+            }
         }
 
-        //Dodanie ładnego przycisksu nowej recepty
-
+        // Lista aktywnych / nowych e-recept pacjenta
         VBox nowaReceptaBox = new VBox(10);
         VBox.setVgrow(nowaReceptaBox, Priority.ALWAYS);
 
-        for (int i = 0; i < notificationLabel.length; i++) {
-            HBox nowaReceptaView = new HBox(10);
-            nowaReceptaView.setMaxWidth(Double.MAX_VALUE);
-            HBox.setHgrow(nowaReceptaView, Priority.ALWAYS);
-            nowaReceptaView.setAlignment(Pos.CENTER_LEFT);
-            nowaReceptaView.getStyleClass().add("mainPacPanel-nowaReceptaBox");
-            Image newDocumentImage = new Image(
-                    getClass().getResourceAsStream("/icons/new-document.png")
-            );
+        if (aktywneRecepty.isEmpty()) {
+            Label brakRecept = new Label("Brak aktywnych e-recept do realizacji");
+            brakRecept.setStyle("-fx-text-fill: #CBD5E1; -fx-font-size: 13px;");
+            nowaReceptaBox.getChildren().add(brakRecept);
+        } else {
+            for (ReceptaFarmaceutaResponse rx : aktywneRecepty) {
+                HBox nowaReceptaView = new HBox(10);
+                nowaReceptaView.setMaxWidth(Double.MAX_VALUE);
+                HBox.setHgrow(nowaReceptaView, Priority.ALWAYS);
+                nowaReceptaView.setAlignment(Pos.CENTER_LEFT);
+                nowaReceptaView.getStyleClass().add("mainPacPanel-nowaReceptaBox");
+                Image newDocumentImage = new Image(
+                        getClass().getResourceAsStream("/icons/new-document.png")
+                );
 
-            ImageView newDocumentIcon = new ImageView(newDocumentImage);
-            newDocumentIcon.setFitWidth(15);
-            newDocumentIcon.setFitHeight(15);
-            newDocumentIcon.setPreserveRatio(true);
-            nowaReceptaView.getChildren().addAll(newDocumentIcon, notificationLabel[i]);
-            nowaReceptaBox.getChildren().add(nowaReceptaView);
+                ImageView newDocumentIcon = new ImageView(newDocumentImage);
+                newDocumentIcon.setFitWidth(15);
+                newDocumentIcon.setFitHeight(15);
+                newDocumentIcon.setPreserveRatio(true);
+
+                String nr = rx.getIdRecepty() != null ? "#" + rx.getIdRecepty() : "";
+                String kod = (rx.getKodDostepu() != null && !rx.getKodDostepu().isBlank())
+                        ? " (kod: " + rx.getKodDostepu() + ")"
+                        : "";
+                String prefix = "czesciowo".equalsIgnoreCase(rx.getStatus())
+                        ? "Częściowo zrealizowana e-recepta "
+                        : "Aktywna e-recepta ";
+                Label notifText = new Label(prefix + nr + kod);
+                notifText.setWrapText(true);
+
+                nowaReceptaView.getChildren().addAll(newDocumentIcon, notifText);
+                nowaReceptaBox.getChildren().add(nowaReceptaView);
+            }
         }
 
         VBox receptyBox = new VBox(20);
-        receptyBox.setAlignment(Pos.CENTER);
+        receptyBox.setAlignment(Pos.TOP_CENTER);
         VBox.setVgrow(receptyBox, Priority.ALWAYS);
 
         receptyBox.getChildren().addAll(
@@ -275,34 +333,34 @@ public class mainPacPanel {
 
         wizyta.setGraphic(calendarIcon);
         nadchodzaceWizyty.setGraphic(scheduleIcon);
-        historia.setGraphic(historyIcon);
+        mojeDane.setGraphic(historyIcon);
         dawkowanie.setGraphic(medicineIcon);
         wizyta.setGraphicTextGap(10);
         nadchodzaceWizyty.setGraphicTextGap(10);
-        historia.setGraphicTextGap(10);
+        mojeDane.setGraphicTextGap(10);
         dawkowanie.setGraphicTextGap(10);
 
         mainButtonPanel.setAlignment(Pos.BOTTOM_CENTER);
         mainButtonPanel.add(wizyta, 0, 0);
         mainButtonPanel.add(nadchodzaceWizyty, 1, 0);
-        mainButtonPanel.add(historia, 0, 1);
+        mainButtonPanel.add(mojeDane, 0, 1);
         mainButtonPanel.add(dawkowanie, 1, 1);
 
         wizyta.setMaxWidth(Double.MAX_VALUE);
         nadchodzaceWizyty.setMaxWidth(Double.MAX_VALUE);
-        historia.setMaxWidth(Double.MAX_VALUE);
+        mojeDane.setMaxWidth(Double.MAX_VALUE);
         dawkowanie.setMaxWidth(Double.MAX_VALUE);
         wizyta.setMaxHeight(150);
         nadchodzaceWizyty.setMaxHeight(150);
-        historia.setMaxHeight(150);
+        mojeDane.setMaxHeight(150);
         dawkowanie.setMaxHeight(150);
         GridPane.setVgrow(wizyta, Priority.NEVER);
         GridPane.setVgrow(nadchodzaceWizyty, Priority.NEVER);
-        GridPane.setVgrow(historia, Priority.NEVER);
+        GridPane.setVgrow(mojeDane, Priority.NEVER);
         GridPane.setVgrow(dawkowanie, Priority.NEVER);
         GridPane.setHgrow(wizyta, Priority.ALWAYS);
         GridPane.setHgrow(nadchodzaceWizyty, Priority.ALWAYS);
-        GridPane.setHgrow(historia, Priority.ALWAYS);
+        GridPane.setHgrow(mojeDane, Priority.ALWAYS);
         GridPane.setHgrow(dawkowanie, Priority.ALWAYS);
 
         Region spacer1 = new Region();
@@ -314,8 +372,7 @@ public class mainPacPanel {
 
         HBox wylogujBox = new HBox(14);
         wylogujBox.setAlignment(Pos.BOTTOM_LEFT);
-        mojeDane.getStyleClass().add("farm-primary-btn");
-        wylogujBox.getChildren().addAll(wyloguj, mojeDane);
+        wylogujBox.getChildren().addAll(wyloguj);
         /*
            SCENA
         */

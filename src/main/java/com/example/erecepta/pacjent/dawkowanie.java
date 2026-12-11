@@ -37,7 +37,6 @@ public class dawkowanie {
 
     private final TextField searchField = new TextField();
     private final ComboBox<String> statusFilter = new ComboBox<>();
-    private final Label counterLabel = new Label();
     private final Button odswiezBtn = new Button("Odśwież");
     private final Button wyjdz = new Button("Powrót do panelu pacjenta");
 
@@ -72,12 +71,11 @@ public class dawkowanie {
         statusFilter.setPrefWidth(220);
 
         odswiezBtn.getStyleClass().add("farm-primary-btn");
-        counterLabel.getStyleClass().add("farm-rx-meta");
 
         HBox filterBar = new HBox(12, searchField, statusFilter, odswiezBtn);
         filterBar.setAlignment(Pos.CENTER_LEFT);
 
-        VBox topBox = new VBox(12, titleLabel, filterBar, counterLabel);
+        VBox topBox = new VBox(12, titleLabel, filterBar);
         topBox.setPadding(new Insets(0, 0, 16, 0));
 
         configureTable();
@@ -227,7 +225,6 @@ public class dawkowanie {
                 .toList();
 
         tableItems.setAll(filtered);
-        counterLabel.setText("Twoje recepty: " + filtered.size() + " z " + wszystkieRecepty.size());
     }
 
     private boolean pasujeDoStatusu(ReceptaFarmaceutaResponse rx, String filtr) {

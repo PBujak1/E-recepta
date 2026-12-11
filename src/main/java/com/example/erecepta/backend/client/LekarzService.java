@@ -242,4 +242,19 @@ public class LekarzService {
         String[] arr = mapper.readValue(response, String[].class);
         return new ArrayList<>(Arrays.asList(arr));
     }
+
+    public List<ProsbaEReceptaResponse> getProsbyLekarzaByPesel(String pesel) throws Exception {
+        String response = apiClient.get("/lekarz/pesel/" + pesel + "/prosby");
+        if (response == null || response.isBlank()) {
+            return new ArrayList<>();
+        }
+        ProsbaEReceptaResponse[] arr = mapper.readValue(response, ProsbaEReceptaResponse[].class);
+        return new ArrayList<>(Arrays.asList(arr));
+    }
+
+    public ProsbaEReceptaResponse zmienStatusProsby(Integer idProsby, String status) throws Exception {
+        String encoded = URLEncoder.encode(status, StandardCharsets.UTF_8);
+        String response = apiClient.patch("/lekarz/prosby/" + idProsby + "/status?status=" + encoded, "");
+        return mapper.readValue(response, ProsbaEReceptaResponse.class);
+    }
 }

@@ -1,8 +1,11 @@
 package com.example.erecepta.backend.client;
 
 import com.example.erecepta.backend.dto.request.PacjentAktualizacjaRequest;
+import com.example.erecepta.backend.dto.request.ProsbaEReceptaRequest;
 import com.example.erecepta.backend.dto.response.DawkowanieResponse;
+import com.example.erecepta.backend.dto.response.LekarzResponse;
 import com.example.erecepta.backend.dto.response.PacjentFullResponse;
+import com.example.erecepta.backend.dto.response.ProsbaEReceptaResponse;
 import com.example.erecepta.backend.dto.response.ReceptaFarmaceutaResponse;
 import com.example.erecepta.backend.dto.response.WizytyResponse;
 import com.example.erecepta.backend.dto.response.PacjentLekarzResponse;
@@ -136,5 +139,29 @@ public class PacjentController {
 
     public byte[] pobierzPdfRecepty(Integer idRecepty) throws Exception {
         return apiClient.getBytes("/pacjent/recepty/" + idRecepty + "/pdf");
+    }
+
+    public List<LekarzResponse> getWszyscyLekarze() throws Exception {
+        String response = apiClient.get("/pacjent/lekarze");
+        if (response == null || response.isBlank()) {
+            return new ArrayList<>();
+        }
+        LekarzResponse[] arr = mapper.readValue(response, LekarzResponse[].class);
+        return new ArrayList<>(Arrays.asList(arr));
+    }
+
+    public ProsbaEReceptaResponse wyslijProsbeORecepte(String pesel, Integer idLekarza, String opisObjawow) throws Exception {
+        String json = mapper.writeValueAsString(new ProsbaEReceptaRequest(idLekarza, opisObjawow));
+        String response = apiClient.post("/pacjent/" + pesel + "/prosby", json);
+        return mapper.readValue(response, ProsbaEReceptaResponse.class);
+    }
+
+    public List<ProsbaEReceptaResponse> getProsbyPacjenta(String pesel) throws Exception {
+        String response = apiClient.get("/pacjent/" + pesel + "/prosby");
+        if (response == null || response.isBlank()) {
+            return new ArrayList<>();
+        }
+        ProsbaEReceptaResponse[] arr = mapper.readValue(response, ProsbaEReceptaResponse[].class);
+        return new ArrayList<>(Arrays.asList(arr));
     }
 }

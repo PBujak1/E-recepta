@@ -194,17 +194,12 @@ public class logika extends Application {
                             });
 
                             mainPanelPac.getNadchodzaceWizyty().setOnAction(event -> {
-                                try {
-                                    List<WizytyResponse> nadchodzaceWizyty = mainController.getNadchodzaceWizyty(PESEL);
-                                    nadchodzaceWizyty nadchodzaceWizyty1 = new nadchodzaceWizyty(nadchodzaceWizyty);
-                                    scene.setRoot(nadchodzaceWizyty1.getView());
+                                nadchodzaceWizyty nadchodzaceWizyty1 = new nadchodzaceWizyty(PESEL);
+                                scene.setRoot(nadchodzaceWizyty1.getView());
 
-                                    nadchodzaceWizyty1.getWyjdz().setOnAction(e1 -> {
-                                        scene.setRoot(mainPanelPac.getView());
-                                    });
-                                } catch (Exception ex) {
-                                    throw new RuntimeException(ex);
-                                }
+                                nadchodzaceWizyty1.getWyjdz().setOnAction(e1 -> {
+                                    scene.setRoot(mainPanelPac.getView());
+                                });
                             });
 
                             mainPanelPac.getMojeDaneButton().setOnAction(event -> {
@@ -241,19 +236,6 @@ public class logika extends Application {
                                 scene.setRoot(logFX1.getView());
                             });
 
-                            // Wprowadzanie nowego pacjenta bezpośrednio z panelu lekarza
-                            mainPanelLek.getNowyPacjentBtn().setOnAction(event -> {
-                                zarzadzajPacjentem formularz = new zarzadzajPacjentem(null);
-                                scene.setRoot(formularz.getView());
-
-                                formularz.getAnulujBtn().setOnAction(e1 -> scene.setRoot(mainPanelLek.getView()));
-                                formularz.setOnSavedCallback(nowyPesel -> {
-                                    scene.setRoot(mainPanelLek.getView());
-                                    mainPanelLek.getSearchField().setText(nowyPesel);
-                                    mainPanelLek.getWczytajBtn().fire();
-                                });
-                            });
-
                             mainPanelLek.getWczytajBtn().setOnAction(event -> {
                                 try {
                                     String PESELp = mainPanelLek.getSearchField().getText() != null
@@ -279,23 +261,7 @@ public class logika extends Application {
                                     mainPanelLek.getPlec().setText(plecPacjenta != null ? plecPacjenta : "-");
                                     mainPanelLek.getWiek().setText(wiekPacjenta != null ? wiekPacjenta.toString() : "-");
 
-                                    // Odblokowanie edycji danych pacjenta i zarządzania alergiami
-                                    mainPanelLek.getEdytujPacjentaBtn().setDisable(false);
-                                    mainPanelLek.getNowaAlergiaField().setDisable(false);
-                                    mainPanelLek.getDodajAlergieBtn().setDisable(false);
-
-                                    mainPanelLek.getEdytujPacjentaBtn().setOnAction(editEvt -> {
-                                        zarzadzajPacjentem formularzEdycji = new zarzadzajPacjentem(danePacjenta);
-                                        scene.setRoot(formularzEdycji.getView());
-                                        formularzEdycji.getAnulujBtn().setOnAction(e1 -> scene.setRoot(mainPanelLek.getView()));
-                                        formularzEdycji.setOnSavedCallback(zapisanyPesel -> {
-                                            scene.setRoot(mainPanelLek.getView());
-                                            mainPanelLek.getSearchField().setText(zapisanyPesel);
-                                            mainPanelLek.getWczytajBtn().fire();
-                                        });
-                                    });
-
-                                    // Renderowanie alergii z możliwością usuwania
+                                    // Renderowanie alergii
                                     java.util.function.Consumer<List<String>> renderAlergie = new java.util.function.Consumer<>() {
                                         @Override
                                         public void accept(List<String> lista) {
@@ -309,19 +275,7 @@ public class logika extends Application {
                                             for (String alergia : lista) {
                                                 HBox allergyChip1 = new HBox(8);
                                                 Label alergieLabel = new Label(alergia);
-                                                Button usunBtn = new Button("✕");
-                                                usunBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-padding: 0 2 0 4;");
-                                                usunBtn.setOnAction(delEvt -> {
-                                                    try {
-                                                        List<String> noweAlergie = lekarzService.usunAlergiePacjenta(PESELp, alergia);
-                                                        accept(noweAlergie);
-                                                    } catch (Exception ex) {
-                                                        Alert err = new Alert(Alert.AlertType.ERROR, RejestracjaService.extractErrorMessage(ex));
-                                                        err.initOwner(primaryStage);
-                                                        err.showAndWait();
-                                                    }
-                                                });
-                                                allergyChip1.getChildren().addAll(alergieLabel, usunBtn);
+                                                allergyChip1.getChildren().addAll(alergieLabel);
                                                 allergyChip1.getStyleClass().add("allergy-chip1");
                                                 allergyChip1.setAlignment(Pos.CENTER);
                                                 mainPanelLek.getAllergyList().getChildren().add(allergyChip1);
@@ -329,25 +283,6 @@ public class logika extends Application {
                                         }
                                     };
                                     renderAlergie.accept(alergieTablica);
-
-                                    Runnable dodajAlergieAction = () -> {
-                                        String nowa = mainPanelLek.getNowaAlergiaField().getText() != null
-                                                ? mainPanelLek.getNowaAlergiaField().getText().trim() : "";
-                                        if (nowa.isEmpty()) {
-                                            return;
-                                        }
-                                        try {
-                                            List<String> noweAlergie = lekarzService.dodajAlergiePacjenta(PESELp, nowa);
-                                            mainPanelLek.getNowaAlergiaField().clear();
-                                            renderAlergie.accept(noweAlergie);
-                                        } catch (Exception ex) {
-                                            Alert err = new Alert(Alert.AlertType.ERROR, RejestracjaService.extractErrorMessage(ex));
-                                            err.initOwner(primaryStage);
-                                            err.showAndWait();
-                                        }
-                                    };
-                                    mainPanelLek.getDodajAlergieBtn().setOnAction(aEvt -> dodajAlergieAction.run());
-                                    mainPanelLek.getNowaAlergiaField().setOnAction(aEvt -> dodajAlergieAction.run());
 
                                     mainPanelLek.getNowaRecepta().setOnAction(a -> {
                                         nowaRecepta receptaForm = new nowaRecepta(imiePacjenta, nazwiskoPacjenta, PESELp, PESEL);
